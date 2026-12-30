@@ -2745,6 +2745,105 @@
       }
     ];
 
+    // =========================================================================
+    // Vercel <-> Google Apps Script Transparent Bridge
+    // Berjalan native di GAS jika google.script.run tersedia, atau otomatis
+    // melalui Vercel Serverless Proxy (/api/gas) saat diakses dari Vercel.
+    // =========================================================================
+    (function initGasVercelBridge() {
+      var hasNativeGas = typeof window.google !== 'undefined' &&
+        window.google.script &&
+        window.google.script.run;
+
+      window.__PLANOVA_RUNTIME__ = hasNativeGas ? 'gas' : 'vercel';
+      if (hasNativeGas) return;
+
+      function createRunner(handlers) {
+        var state = {
+          onSuccess: handlers && handlers.onSuccess ? handlers.onSuccess : null,
+          onFailure: handlers && handlers.onFailure ? handlers.onFailure : null,
+          userObject: handlers && handlers.userObject !== undefined ? handlers.userObject : undefined
+        };
+
+        return new Proxy({}, {
+          get: function (_target, prop) {
+            if (prop === 'withSuccessHandler') {
+              return function (fn) {
+                return createRunner({
+                  onSuccess: typeof fn === 'function' ? fn : null,
+                  onFailure: state.onFailure,
+                  userObject: state.userObject
+                });
+              };
+            }
+            if (prop === 'withFailureHandler') {
+              return function (fn) {
+                return createRunner({
+                  onSuccess: state.onSuccess,
+                  onFailure: typeof fn === 'function' ? fn : null,
+                  userObject: state.userObject
+                });
+              };
+            }
+            if (prop === 'withUserObject') {
+              return function (obj) {
+                return createRunner({
+                  onSuccess: state.onSuccess,
+                  onFailure: state.onFailure,
+                  userObject: obj
+                });
+              };
+            }
+            if (typeof prop !== 'string' || prop === 'then') {
+              return undefined;
+            }
+
+            return function () {
+              var args = Array.prototype.slice.call(arguments);
+              fetch('/api/gas', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: prop, params: args })
+              })
+                .then(function (resp) {
+                  return resp.text().then(function (text) {
+                    var parsed = null;
+                    try {
+                      parsed = JSON.parse(text);
+                    } catch (e) {
+                      throw new Error('Respons server tidak valid (HTTP ' + resp.status + '). Pastikan GAS_EXEC_URL sudah diatur di Vercel.');
+                    }
+                    if (!resp.ok || (parsed && parsed.ok === false)) {
+                      var msg = (parsed && (parsed.error || parsed.message)) || ('HTTP ' + resp.status);
+                      throw new Error(msg);
+                    }
+                    return parsed && Object.prototype.hasOwnProperty.call(parsed, 'result')
+                      ? parsed.result
+                      : parsed;
+                  });
+                })
+                .then(function (result) {
+                  if (state.onSuccess) {
+                    state.onSuccess(result, state.userObject);
+                  }
+                })
+                .catch(function (err) {
+                  if (state.onFailure) {
+                    state.onFailure(err instanceof Error ? err : new Error(String(err)), state.userObject);
+                  } else {
+                    console.error('[PLANOVA API Error]', prop, err);
+                  }
+                });
+            };
+          }
+        });
+      }
+
+      window.google = window.google || {};
+      window.google.script = window.google.script || {};
+      window.google.script.run = createRunner();
+    })();
+
     // State Aplikasi (Client-Side In-Memory Cache)
     var APP_STATE = {
       authToken: null,

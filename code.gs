@@ -81,12 +81,70 @@ var KINERJA_COL_COUNT = 13;
 
 /**
  * Endpoint Utama Web App (doGet)
+ * Mendukung tampilan HTML langsung di GAS maupun pemanggilan JSON API (?action=...)
  */
 function doGet(e) {
+  if (e && e.parameter && e.parameter.action) {
+    return handleApiRequest_(e.parameter.action, e.parameter.params);
+  }
   return HtmlService.createHtmlOutputFromFile('index')
     .setTitle('PLANOVA - Planning, Analyzing, Evaluation, dan Reporting')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+/**
+ * Endpoint JSON API (doPost) untuk Vercel Serverless Proxy (/api/gas)
+ */
+function doPost(e) {
+  try {
+    var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    var payload = JSON.parse(raw);
+    return handleApiRequest_(payload.action, payload.params);
+  } catch (err) {
+    return jsonResponse_({
+      ok: false,
+      error: 'Payload POST tidak valid: ' + (err && err.message ? err.message : String(err))
+    });
+  }
+}
+
+/**
+ * Dispatcher aman: hanya mengizinkan pemanggilan fungsi publik berawalan "api"
+ */
+function handleApiRequest_(action, rawParams) {
+  try {
+    var fnName = String(action || '').trim();
+    if (!/^api[A-Za-z0-9_]+$/.test(fnName)) {
+      return jsonResponse_({ ok: false, error: 'Action tidak diizinkan: ' + fnName });
+    }
+
+    var params = [];
+    if (Array.isArray(rawParams)) {
+      params = rawParams;
+    } else if (typeof rawParams === 'string' && rawParams.trim() !== '') {
+      var parsed = JSON.parse(rawParams);
+      params = Array.isArray(parsed) ? parsed : [parsed];
+    }
+
+    var globalScope = (typeof globalThis !== 'undefined') ? globalThis : this;
+    if (typeof globalScope[fnName] !== 'function') {
+      return jsonResponse_({ ok: false, error: 'Fungsi backend tidak ditemukan: ' + fnName });
+    }
+
+    var result = globalScope[fnName].apply(globalScope, params);
+    return jsonResponse_({ ok: true, result: result });
+  } catch (err) {
+    return jsonResponse_({
+      ok: false,
+      error: err && err.message ? err.message : String(err)
+    });
+  }
+}
+
+function jsonResponse_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
 }
 
 /**
