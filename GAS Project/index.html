@@ -2800,10 +2800,22 @@
 
             return function () {
               var args = Array.prototype.slice.call(arguments);
-              fetch('/api/gas', {
+              var gasUrl = (window.__GAS_EXEC_URL__ || '').trim();
+              if (!gasUrl) {
+                var missingErr = new Error('Environment variable GAS_EXEC_URL belum diatur di Vercel (Settings -> Environment Variables).');
+                if (state.onFailure) {
+                  state.onFailure(missingErr, state.userObject);
+                } else {
+                  console.error('[PLANOVA API Error]', prop, missingErr);
+                }
+                return;
+              }
+
+              fetch(gasUrl, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: prop, params: args })
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: prop, params: args }),
+                redirect: 'follow'
               })
                 .then(function (resp) {
                   return resp.text().then(function (text) {
@@ -2811,7 +2823,7 @@
                     try {
                       parsed = JSON.parse(text);
                     } catch (e) {
-                      throw new Error('Respons server tidak valid (HTTP ' + resp.status + '). Pastikan GAS_EXEC_URL sudah diatur di Vercel.');
+                      throw new Error('Respons Google Apps Script tidak valid (HTTP ' + resp.status + '). Pastikan GAS sudah di-deploy sebagai Web App dengan akses "Anyone".');
                     }
                     if (!resp.ok || (parsed && parsed.ok === false)) {
                       var msg = (parsed && (parsed.error || parsed.message)) || ('HTTP ' + resp.status);
