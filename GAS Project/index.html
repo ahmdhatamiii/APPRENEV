@@ -1802,6 +1802,13 @@
               <p class="text-xs text-[#868696] mt-0.5">Filter dan tampilkan resume kondisi tegakan berdasarkan unit, jaringan, dan status tindak lanjut.</p>
             </div>
             <div class="flex items-center gap-2">
+              <button type="button" id="btnTegakanToggleFilter" onclick="toggleTegakanFilter()"
+                class="px-3.5 py-2 rounded-xl bg-[#1A1A22] border border-[#2A2A36] text-xs font-bold text-[#9EB8FF] hover:text-white hover:border-[#6B93FF]/50 transition-all flex items-center gap-1.5">
+                <svg id="tegakanToggleIcon" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 15l7-7 7 7"></path>
+                </svg>
+                <span id="tegakanToggleText">Sembunyikan Filter</span>
+              </button>
               <button type="button" onclick="resetTegakanFilter()"
                 class="px-3.5 py-2 rounded-xl bg-[#1A1A22] border border-[#2A2A36] text-xs font-bold text-[#D4D4E0] hover:text-white hover:border-[#6B93FF]/50 transition-all">
                 Reset Filter
@@ -1815,6 +1822,15 @@
                 <span>Export</span>
               </button>
             </div>
+          </div>
+
+          <!-- Bar Ringkas saat Filter Diperkecil / Disembunyikan -->
+          <div id="tegakanCollapsedBar" class="hidden px-6 py-3 bg-[#111116] flex flex-wrap items-center justify-between gap-2">
+            <p id="tegakanCollapsedSummary" class="text-xs text-[#A1A1B2] truncate">Unit: UPT SEMARANG • Mode: STATUS TEGAKKAN • Validasi: SEMUA • Waktu: TERBARU</p>
+            <button type="button" onclick="toggleTegakanFilter(false)"
+              class="text-xs font-bold text-[#9EB8FF] hover:text-white transition-colors whitespace-nowrap">
+              Buka Filter ↓
+            </button>
           </div>
 
           <!-- Form Filter 2 Kolom (Sesuai Referensi Laporan Resume Tegakan) -->
@@ -4275,6 +4291,34 @@
       } else {
         passInput.type = 'password';
       }
+    }
+
+    function updateTegakanCollapsedSummary() {
+      var el = document.getElementById('tegakanCollapsedSummary');
+      if (!el) return;
+      var f = getTegakanFilterPayload();
+      var parts = ['Unit: ' + (f.unit || 'Semua'), 'Mode: ' + (f.modeTampilan || 'STATUS TEGAKKAN'), 'Validasi: ' + (f.validasi || 'SEMUA'), 'Waktu: ' + (f.pilihWaktu || 'TERBARU')];
+      if (f.ultg) parts.push('ULTG: ' + f.ultg);
+      if (f.status) parts.push('Status: ' + f.status);
+      if (f.idTegakan) parts.push('ID: ' + f.idTegakan);
+      el.innerText = parts.join(' • ');
+    }
+
+    function toggleTegakanFilter(forceHide) {
+      var form = document.getElementById('formTegakanFilter');
+      var bar = document.getElementById('tegakanCollapsedBar');
+      var icon = document.getElementById('tegakanToggleIcon');
+      var text = document.getElementById('tegakanToggleText');
+      if (!form) return;
+
+      var willHide = typeof forceHide === 'boolean' ? forceHide : !form.classList.contains('hidden');
+      form.classList.toggle('hidden', willHide);
+      if (bar) {
+        bar.classList.toggle('hidden', !willHide);
+        if (willHide) updateTegakanCollapsedSummary();
+      }
+      if (icon) icon.classList.toggle('rotate-180', willHide);
+      if (text) text.innerText = willHide ? 'Tampilkan Filter' : 'Sembunyikan Filter';
     }
 
     function toggleTegakanDateRange() {
