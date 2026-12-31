@@ -1790,6 +1790,262 @@
         </div>
       </section>
 
+      <!-- ===================================================================== -->
+      <!-- HALAMAN MODUL ASDIG: PANTAU TEGAKAN (LAPORAN RESUME TEGAKAN) -->
+      <!-- ===================================================================== -->
+      <section id="viewTegakan" class="hidden min-w-0 p-6 md:p-8 space-y-6">
+        <div class="bg-[#141419] rounded-3xl border border-[#23232D] shadow-card overflow-hidden">
+          <!-- Header Laporan -->
+          <div class="px-6 py-5 border-b border-[#23232D] flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-xl md:text-2xl font-extrabold text-white tracking-tight">Laporan Resume Tegakan</h3>
+              <p class="text-xs text-[#868696] mt-0.5">Filter dan tampilkan resume kondisi tegakan berdasarkan unit, jaringan, dan status tindak lanjut.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="resetTegakanFilter()"
+                class="px-3.5 py-2 rounded-xl bg-[#1A1A22] border border-[#2A2A36] text-xs font-bold text-[#D4D4E0] hover:text-white hover:border-[#6B93FF]/50 transition-all">
+                Reset Filter
+              </button>
+              <button type="button" onclick="exportTegakanCsv()" title="Export hasil ke CSV"
+                class="px-3.5 py-2 rounded-xl bg-[#1A1A22] border border-[#2A2A36] text-xs font-bold text-[#6EE7A8] hover:border-[#5CE693]/50 transition-all flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                </svg>
+                <span>Export</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Form Filter 2 Kolom (Sesuai Referensi Laporan Resume Tegakan) -->
+          <form id="formTegakanFilter" onsubmit="handleTegakanSearch(event)" class="p-6 space-y-5">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-x-6 gap-y-4">
+
+              <!-- KOLOM KIRI -->
+              <div class="space-y-4">
+                <div>
+                  <label for="tegakanUnit" class="block text-xs font-bold text-[#D4D4E0] mb-1.5">
+                    Unit <span class="text-[#F87171]">*</span>
+                  </label>
+                  <select id="tegakanUnit" required
+                    class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium">
+                    <option value="UPT SEMARANG" selected>UPT SEMARANG</option>
+                    <option value="UPT SALATIGA">UPT SALATIGA</option>
+                    <option value="UPT CIREBON">UPT CIREBON</option>
+                    <option value="UPT PURWOKERTO">UPT PURWOKERTO</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="tegakanUltg" class="block text-xs font-bold text-[#D4D4E0] mb-1.5">ULTG</label>
+                  <select id="tegakanUltg" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium">
+                    <option value="">--Pilih Semua--</option>
+                    <option value="ULTG SEMARANG">ULTG SEMARANG</option>
+                    <option value="ULTG KUDUS">ULTG KUDUS</option>
+                    <option value="ULTG PEKALONGAN">ULTG PEKALONGAN</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="tegakanGarduInduk" class="block text-xs font-bold text-[#D4D4E0] mb-1.5">Gardu Induk</label>
+                  <select id="tegakanGarduInduk" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium">
+                    <option value="">--Pilih Semua--</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="tegakanPenghantar" class="block text-xs font-bold text-[#D4D4E0] mb-1.5">Penghantar</label>
+                  <select id="tegakanPenghantar" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium">
+                    <option value="">--Pilih Semua--</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="tegakanBay" class="block text-xs font-bold text-[#D4D4E0] mb-1.5">Bay</label>
+                  <select id="tegakanBay" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium">
+                    <option value="">--Pilih Semua--</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="tegakanPetugas" class="block text-xs font-bold text-[#D4D4E0] mb-1.5">Petugas</label>
+                  <select id="tegakanPetugas" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium">
+                    <option value="">--Pilih Semua--</option>
+                  </select>
+                </div>
+
+                <!-- Kotak Catatan -->
+                <div class="p-4 rounded-2xl bg-[#131C2E] border border-[#243B63] text-xs leading-relaxed text-[#A8C5FF]">
+                  <p class="font-bold text-[#CFE0FF] mb-1">Catatan :</p>
+                  <p>Pilihan waktu Terbaru hanya akan mengeluarkan data tegakan terakhir saja dengan menghilangkan data tegakan jumlah = 0 atau sudah tebang habis, untuk melihat riwayat baik tindak lanjut ataupun laporan berulang gunakan pilihan Rentang Waktu</p>
+                </div>
+              </div>
+
+              <!-- KOLOM KANAN -->
+              <div class="space-y-4">
+                <div>
+                  <label for="tegakanId" class="block text-xs font-bold text-[#D4D4E0] mb-1.5">ID</label>
+                  <input id="tegakanId" type="text" placeholder="ID Tegakan"
+                    class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium">
+                </div>
+
+                <div>
+                  <label for="tegakanGroup" class="block text-xs font-bold text-[#D4D4E0] mb-1.5">Group Tegakan</label>
+                  <select id="tegakanGroup" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium">
+                    <option value="">--Pilih Semua--</option>
+                    <option value="POHON">POHON</option>
+                    <option value="BAMBU">BAMBU</option>
+                    <option value="TANAMAN MERAMBAT">TANAMAN MERAMBAT</option>
+                    <option value="BANGUNAN">BANGUNAN</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="tegakanTipe" class="block text-xs font-bold text-[#D4D4E0] mb-1.5">Tipe Tegakan</label>
+                  <select id="tegakanTipe" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium">
+                    <option value="">--Pilih Semua--</option>
+                    <option value="SENGON">SENGON</option>
+                    <option value="JATI">JATI</option>
+                    <option value="MAHONI">MAHONI</option>
+                    <option value="KELAPA">KELAPA</option>
+                    <option value="BAMBU">BAMBU</option>
+                    <option value="LAINNYA">LAINNYA</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="tegakanStatus" class="block text-xs font-bold text-[#D4D4E0] mb-1.5">Status</label>
+                  <select id="tegakanStatus" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium">
+                    <option value="">--Pilih Semua--</option>
+                    <option value="AMAN">AMAN</option>
+                    <option value="WASPADA">WASPADA</option>
+                    <option value="KRITIS">KRITIS</option>
+                    <option value="TEBANG HABIS">TEBANG HABIS</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="tegakanTindakLanjut" class="block text-xs font-bold text-[#D4D4E0] mb-1.5">Tindak Lanjut</label>
+                  <select id="tegakanTindakLanjut" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium">
+                    <option value="">--Pilih Semua--</option>
+                    <option value="BELUM DITINDAKLANJUTI">BELUM DITINDAKLANJUTI</option>
+                    <option value="PEMANGKASAN">PEMANGKASAN</option>
+                    <option value="TEBANG HABIS">TEBANG HABIS</option>
+                    <option value="SELESAI">SELESAI</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="tegakanPrioritas" class="block text-xs font-bold text-[#D4D4E0] mb-1.5">Prioritas</label>
+                  <select id="tegakanPrioritas" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium">
+                    <option value="">--Pilih Semua--</option>
+                    <option value="TINGGI">TINGGI</option>
+                    <option value="SEDANG">SEDANG</option>
+                    <option value="RENDAH">RENDAH</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="tegakanModeInput" class="block text-xs font-bold text-[#D4D4E0] mb-1.5">Mode Input</label>
+                  <select id="tegakanModeInput" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium">
+                    <option value="">Pilih Mode Input</option>
+                    <option value="MOBILE">Mobile / Lapangan</option>
+                    <option value="WEB">Web Admin</option>
+                    <option value="IMPORT">Import Data</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="tegakanModeTampilan" class="block text-xs font-bold text-[#D4D4E0] mb-1.5">Mode Tampilan</label>
+                  <select id="tegakanModeTampilan" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium">
+                    <option value="STATUS TEGAKKAN" selected>STATUS TEGAKKAN</option>
+                    <option value="REKAP ULTG">REKAP PER ULTG</option>
+                    <option value="REKAP PENGHANTAR">REKAP PER PENGHANTAR</option>
+                    <option value="DETAIL TEGAKAN">DETAIL TEGAKAN</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="tegakanValidasi" class="block text-xs font-bold text-[#D4D4E0] mb-1.5">Validasi</label>
+                  <select id="tegakanValidasi" class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium">
+                    <option value="SEMUA" selected>SEMUA</option>
+                    <option value="TERVALIDASI">TERVALIDASI</option>
+                    <option value="BELUM TERVALIDASI">BELUM TERVALIDASI</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="tegakanPilihWaktu" class="block text-xs font-bold text-[#D4D4E0] mb-1.5">Pilih Waktu</label>
+                  <select id="tegakanPilihWaktu" onchange="toggleTegakanDateRange()"
+                    class="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium">
+                    <option value="TERBARU" selected>TERBARU</option>
+                    <option value="RENTANG WAKTU">RENTANG WAKTU</option>
+                  </select>
+                </div>
+
+                <!-- Rentang Tanggal (Muncul otomatis jika Pilih Waktu = RENTANG WAKTU) -->
+                <div id="tegakanDateRangeWrap" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div>
+                    <label for="tegakanTglMulai" class="block text-[11px] font-bold text-[#A1A1B2] mb-1">Tanggal Mulai</label>
+                    <input id="tegakanTglMulai" type="date" class="w-full px-3 py-2 rounded-xl text-xs font-medium">
+                  </div>
+                  <div>
+                    <label for="tegakanTglSelesai" class="block text-[11px] font-bold text-[#A1A1B2] mb-1">Tanggal Selesai</label>
+                    <input id="tegakanTglSelesai" type="date" class="w-full px-3 py-2 rounded-xl text-xs font-medium">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Baris Tombol Cari (Kanan Bawah) -->
+            <div class="pt-4 border-t border-[#23232D] flex items-center justify-end gap-3">
+              <button type="submit" id="btnTegakanCari"
+                class="bento-cta-white inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"
+                    d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"></path>
+                </svg>
+                <span>Cari</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Panel Hasil Pencarian Resume Tegakan -->
+        <div id="tegakanResultCard" class="hidden bg-[#141419] rounded-3xl border border-[#23232D] shadow-card overflow-hidden">
+          <div class="px-6 py-4 border-b border-[#23232D] flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 id="tegakanResultTitle" class="text-sm font-extrabold text-white">Hasil Laporan Resume Tegakan</h4>
+              <p id="tegakanResultMeta" class="text-[11px] text-[#868696] mt-0.5">—</p>
+            </div>
+            <span id="tegakanResultCount"
+              class="text-[11px] font-bold px-3 py-1 rounded-full bg-[#1E1E28] text-[#9EB8FF]">0 Data</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="text-[11px] font-bold uppercase tracking-wider">
+                  <th class="px-4 py-3">ID Tegakan</th>
+                  <th class="px-4 py-3">Unit / ULTG</th>
+                  <th class="px-4 py-3">Gardu Induk</th>
+                  <th class="px-4 py-3">Penghantar / Bay</th>
+                  <th class="px-4 py-3">Group / Tipe</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3">Tindak Lanjut</th>
+                  <th class="px-4 py-3">Prioritas</th>
+                  <th class="px-4 py-3">Validasi</th>
+                </tr>
+              </thead>
+              <tbody id="tegakanTableBody" class="divide-y divide-[#1F1F2A] text-xs"></tbody>
+            </table>
+          </div>
+          <div id="tegakanEmptyState" class="py-12 px-6 text-center">
+            <p class="text-sm font-bold text-[#D4D4E0]">Belum ada data tegakan untuk filter ini</p>
+            <p class="text-xs text-[#727284] mt-1">Filter telah diterapkan. Hubungkan sheet data tegakan di Spreadsheet jika ingin menampilkan data live.</p>
+          </div>
+        </div>
+      </section>
+
       <section id="viewInvestment" class="hidden min-w-0 p-4 md:p-8 space-y-4">
         <div class="bento-kpi-grid grid grid-cols-2 gap-3 xl:grid-cols-4">
           <div
@@ -3926,12 +4182,19 @@
       var viewJadwal = document.getElementById('viewJadwal');
       var viewKinerja = document.getElementById('viewKinerja');
       var viewModule = document.getElementById('viewModule');
+      var viewTegakan = document.getElementById('viewTegakan');
+      if (viewTegakan) viewTegakan.classList.toggle('hidden', normalizedKey !== 'pantau-tegakan');
       var topTitle = document.getElementById('topbarTitle');
       var topSubtitle = document.getElementById('topbarSubtitle');
 
       var mod = findModuleByKey(normalizedKey);
 
-      if (normalizedKey === 'overview' || !mod) {
+      if (normalizedKey === 'pantau-tegakan') {
+        [viewRekap, viewJadwal, viewKinerja, viewModule, viewBudget, viewInvestment].forEach(function (v) { if (v) v.classList.add('hidden'); });
+        if (viewTegakan) viewTegakan.classList.remove('hidden');
+        if (topTitle) topTitle.innerText = 'Pantau Tegakan';
+        if (topSubtitle) topSubtitle.innerText = 'Laporan Resume Tegakan — Bagian ASDIG';
+      } else if (normalizedKey === 'overview' || !mod) {
         if (viewRekap) viewRekap.classList.remove('hidden');
         if (viewBudget) viewBudget.classList.add('hidden');
         if (viewJadwal) viewJadwal.classList.add('hidden');
@@ -4012,6 +4275,80 @@
       } else {
         passInput.type = 'password';
       }
+    }
+
+    function toggleTegakanDateRange() {
+      var sel = document.getElementById('tegakanPilihWaktu');
+      var wrap = document.getElementById('tegakanDateRangeWrap');
+      if (!sel || !wrap) return;
+      wrap.classList.toggle('hidden', sel.value !== 'RENTANG WAKTU');
+    }
+
+    function getTegakanFilterPayload() {
+      var val = function (id) {
+        var el = document.getElementById(id);
+        return el ? String(el.value || '').trim() : '';
+      };
+      return {
+        unit: val('tegakanUnit'),
+        ultg: val('tegakanUltg'),
+        garduInduk: val('tegakanGarduInduk'),
+        penghantar: val('tegakanPenghantar'),
+        bay: val('tegakanBay'),
+        petugas: val('tegakanPetugas'),
+        idTegakan: val('tegakanId'),
+        groupTegakan: val('tegakanGroup'),
+        tipeTegakan: val('tegakanTipe'),
+        status: val('tegakanStatus'),
+        tindakLanjut: val('tegakanTindakLanjut'),
+        prioritas: val('tegakanPrioritas'),
+        modeInput: val('tegakanModeInput'),
+        modeTampilan: val('tegakanModeTampilan'),
+        validasi: val('tegakanValidasi'),
+        pilihWaktu: val('tegakanPilihWaktu'),
+        tglMulai: val('tegakanTglMulai'),
+        tglSelesai: val('tegakanTglSelesai')
+      };
+    }
+
+    function resetTegakanFilter() {
+      var form = document.getElementById('formTegakanFilter');
+      if (form) form.reset();
+      var unitEl = document.getElementById('tegakanUnit');
+      if (unitEl) unitEl.value = 'UPT SEMARANG';
+      toggleTegakanDateRange();
+      var resCard = document.getElementById('tegakanResultCard');
+      if (resCard) resCard.classList.add('hidden');
+      showToast('Filter Direset', 'Filter Laporan Resume Tegakan dikembalikan ke pengaturan awal.', 'info');
+    }
+
+    function handleTegakanSearch(ev) {
+      if (ev && ev.preventDefault) ev.preventDefault();
+      var f = getTegakanFilterPayload();
+      var resCard = document.getElementById('tegakanResultCard');
+      var resTitle = document.getElementById('tegakanResultTitle');
+      var resMeta = document.getElementById('tegakanResultMeta');
+      var resCount = document.getElementById('tegakanResultCount');
+      var tbody = document.getElementById('tegakanTableBody');
+      var emptyEl = document.getElementById('tegakanEmptyState');
+
+      if (resCard) resCard.classList.remove('hidden');
+      if (resTitle) resTitle.innerText = 'Laporan Resume Tegakan — ' + (f.modeTampilan || 'STATUS TEGAKKAN');
+      var metaParts = ['Unit: ' + (f.unit || 'Semua'), 'Validasi: ' + (f.validasi || 'SEMUA'), 'Waktu: ' + (f.pilihWaktu || 'TERBARU')];
+      if (f.ultg) metaParts.push('ULTG: ' + f.ultg);
+      if (f.status) metaParts.push('Status: ' + f.status);
+      if (f.pilihWaktu === 'RENTANG WAKTU' && (f.tglMulai || f.tglSelesai)) {
+        metaParts.push((f.tglMulai || '...') + ' s/d ' + (f.tglSelesai || '...'));
+      }
+      if (resMeta) resMeta.innerText = metaParts.join(' • ');
+      if (resCount) resCount.innerText = '0 Data';
+      if (tbody) tbody.innerHTML = '';
+      if (emptyEl) emptyEl.classList.remove('hidden');
+      showToast('Pencarian Dijalankan', 'Filter ' + (f.unit || 'Tegakan') + ' (' + (f.pilihWaktu || 'TERBARU') + ') diterapkan.', 'success');
+    }
+
+    function exportTegakanCsv() {
+      showToast('Export Tegakan', 'Belum ada data tegakan untuk diekspor. Hubungkan sumber data Spreadsheet terlebih dahulu.', 'info');
     }
 
     function toggleMobileMenu() {
