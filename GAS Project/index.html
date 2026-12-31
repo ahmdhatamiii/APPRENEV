@@ -276,35 +276,44 @@
     }
 
     /* Soft Tinted Badges & Icon Pills (Dark-Friendly Pastel) */
-    .bg-indigo-50, .bg-indigo-100, .bg-blue-50, .bg-blue-100 {
-      background-color: rgba(107, 147, 255, 0.16) !important;
+    .bg-indigo-50, .bg-indigo-100, .bg-indigo-50\/70, .bg-blue-50, .bg-blue-100 {
+      background-color: rgba(107, 147, 255, 0.14) !important;
     }
-    .text-indigo-600, .text-indigo-700, .text-indigo-800, .text-blue-600, .text-blue-700 {
+    .border-indigo-100, .border-blue-100 {
+      border-color: rgba(107, 147, 255, 0.28) !important;
+    }
+    .text-indigo-600, .text-indigo-700, .text-indigo-800, .text-indigo-900, .text-blue-600, .text-blue-700, .text-blue-900 {
       color: #93B4FF !important;
     }
 
-    .bg-emerald-50, .bg-emerald-100, .bg-green-50, .bg-green-100 {
-      background-color: rgba(92, 230, 147, 0.15) !important;
+    .bg-emerald-50, .bg-emerald-100, .bg-emerald-50\/70, .bg-green-50, .bg-green-100 {
+      background-color: rgba(92, 230, 147, 0.13) !important;
     }
-    .text-emerald-600, .text-emerald-700, .text-emerald-800, .text-green-600, .text-green-700 {
+    .border-emerald-100, .border-green-100 {
+      border-color: rgba(92, 230, 147, 0.28) !important;
+    }
+    .text-emerald-600, .text-emerald-700, .text-emerald-800, .text-emerald-900, .text-green-600, .text-green-700, .text-green-900 {
       color: #6EE7A8 !important;
     }
 
-    .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-yellow-50, .bg-yellow-100 {
-      background-color: rgba(243, 162, 109, 0.16) !important;
+    .bg-amber-50, .bg-amber-100, .bg-amber-50\/70, .bg-orange-50, .bg-orange-100, .bg-yellow-50, .bg-yellow-100 {
+      background-color: rgba(243, 162, 109, 0.14) !important;
     }
-    .text-amber-600, .text-amber-700, .text-amber-800, .text-orange-600, .text-orange-700, .text-yellow-700 {
+    .border-amber-100, .border-orange-100 {
+      border-color: rgba(243, 162, 109, 0.28) !important;
+    }
+    .text-amber-600, .text-amber-700, .text-amber-800, .text-amber-900, .text-orange-600, .text-orange-700, .text-yellow-700 {
       color: #F6B98E !important;
     }
 
-    .bg-rose-50, .bg-rose-100, .bg-red-50, .bg-red-100 {
-      background-color: rgba(248, 113, 113, 0.16) !important;
+    .bg-rose-50, .bg-rose-100, .bg-rose-50\/70, .bg-red-50, .bg-red-100 {
+      background-color: rgba(248, 113, 113, 0.14) !important;
     }
-    .text-rose-600, .text-rose-700, .text-rose-800, .text-red-600, .text-red-700 {
+    .border-rose-100, .border-rose-200, .border-red-100, .border-red-200 {
+      border-color: rgba(248, 113, 113, 0.3) !important;
+    }
+    .text-rose-600, .text-rose-700, .text-rose-800, .text-rose-900, .text-red-600, .text-red-700, .text-red-900 {
       color: #FCA5A5 !important;
-    }
-    .border-rose-200, .border-red-200 {
-      border-color: rgba(248, 113, 113, 0.35) !important;
     }
 
     .bg-violet-50, .bg-violet-100, .bg-purple-50, .bg-purple-100, .bg-brand-lavender {
@@ -1205,22 +1214,22 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
-                <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-100">
-                  <span class="text-[11px] font-bold text-emerald-800 uppercase">Selesai</span>
-                  <p id="jadwalPctSelesai" class="text-sm font-extrabold text-emerald-900 mt-0.5">0 (0.0%)</p>
+              <div class="grid grid-cols-2 gap-3 pt-2 border-t border-[#23232D]">
+                <div class="p-3.5 rounded-2xl bg-[#181820] border border-[#262632]">
+                  <span class="text-[11px] font-bold text-[#6EE7A8] uppercase tracking-wider">Selesai</span>
+                  <p id="jadwalPctSelesai" class="text-sm font-extrabold text-white mt-0.5">0 (0.0%)</p>
                 </div>
-                <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-100">
-                  <span class="text-[11px] font-bold text-indigo-800 uppercase">ABK</span>
-                  <p id="jadwalPctAbk" class="text-sm font-extrabold text-indigo-900 mt-0.5">0 (0.0%)</p>
+                <div class="p-3.5 rounded-2xl bg-[#181820] border border-[#262632]">
+                  <span class="text-[11px] font-bold text-[#93B4FF] uppercase tracking-wider">ABK</span>
+                  <p id="jadwalPctAbk" class="text-sm font-extrabold text-white mt-0.5">0 (0.0%)</p>
                 </div>
-                <div class="p-3 rounded-2xl bg-amber-50/70 border border-amber-100">
-                  <span class="text-[11px] font-bold text-amber-800 uppercase">Terjadwal</span>
-                  <p id="jadwalPctTerjadwal" class="text-sm font-extrabold text-amber-900 mt-0.5">0 (0.0%)</p>
+                <div class="p-3.5 rounded-2xl bg-[#181820] border border-[#262632]">
+                  <span class="text-[11px] font-bold text-[#F6B98E] uppercase tracking-wider">Terjadwal</span>
+                  <p id="jadwalPctTerjadwal" class="text-sm font-extrabold text-white mt-0.5">0 (0.0%)</p>
                 </div>
-                <div class="p-3 rounded-2xl bg-rose-50/70 border border-rose-100">
-                  <span class="text-[11px] font-bold text-rose-800 uppercase">Batal</span>
-                  <p id="jadwalPctBatal" class="text-sm font-extrabold text-rose-900 mt-0.5">0 (0.0%)</p>
+                <div class="p-3.5 rounded-2xl bg-[#181820] border border-[#262632]">
+                  <span class="text-[11px] font-bold text-[#FCA5A5] uppercase tracking-wider">Batal</span>
+                  <p id="jadwalPctBatal" class="text-sm font-extrabold text-white mt-0.5">0 (0.0%)</p>
                 </div>
               </div>
             </div>
