@@ -37,13 +37,13 @@ const manifest = {
   theme_color: '#09090D',
   icons: [
     {
-      src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192' fill='%237C5CFC'%3E%3Crect width='192' height='192' rx='48' fill='%237C5CFC'/%3E%3Ctext x='96' y='128' font-family='sans-serif' font-size='96' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E",
+      src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='48' fill='%236B93FF'/%3E%3Cpath d='M106 36L52 106h40l-6 50 54-70h-40l6-50z' fill='%23FFFFFF'/%3E%3C/svg%3E",
       sizes: '192x192',
       type: 'image/svg+xml',
       purpose: 'any maskable'
     },
     {
-      src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512' fill='%237C5CFC'%3E%3Crect width='512' height='512' rx='128' fill='%237C5CFC'/%3E%3Ctext x='256' y='340' font-family='sans-serif' font-size='256' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E",
+      src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='128' fill='%236B93FF'/%3E%3Cpath d='M282 96L138 282h106l-16 134 144-186H266l16-134z' fill='%23FFFFFF'/%3E%3C/svg%3E",
       sizes: '512x512',
       type: 'image/svg+xml',
       purpose: 'any maskable'
