@@ -3286,19 +3286,35 @@
         } catch (_e) {}
       }
 
-      // Verifikasi token sesi wajib melalui server backend (anti-bypass sessionStorage)
-      var savedToken = sessionStorage.getItem('simora_auth_token');
+      // =======================================================================
+      // PERSISTENSI SESI LINTAS-TAB (localStorage) & HASH ROUTING
+      // Refresh tidak kembali ke login, dan tiap menu bisa dibuka di tab baru!
+      // =======================================================================
+      var savedToken = getSavedAuthToken();
+      var cachedUser = getSavedAuthUser();
       sessionStorage.removeItem('workflow_user');
+
       if (savedToken && APP_STATE.isGoogleAppsScript) {
-        var btnText = document.getElementById('btnLoginText');
-        var btnSpinner = document.getElementById('btnLoginSpinner');
-        var btnLogin = document.getElementById('btnLogin');
-        if (btnLogin) btnLogin.disabled = true;
-        if (btnText) btnText.innerText = 'Memeriksa Sesi...';
-        if (btnSpinner) btnSpinner.classList.remove('hidden');
+        if (cachedUser) {
+          // Langsung tampilkan halaman sesuai URL hash tanpa kedip ke login
+          APP_STATE.authToken = savedToken;
+          APP_STATE.currentUser = cachedUser;
+          restoreRouteFromHash();
+          fetchFreshData();
+        } else {
+          var btnText = document.getElementById('btnLoginText');
+          var btnSpinner = document.getElementById('btnLoginSpinner');
+          var btnLogin = document.getElementById('btnLogin');
+          if (btnLogin) btnLogin.disabled = true;
+          if (btnText) btnText.innerText = 'Memeriksa Sesi...';
+          if (btnSpinner) btnSpinner.classList.remove('hidden');
+        }
 
         google.script.run
           .withSuccessHandler(function (res) {
+            var btnText = document.getElementById('btnLoginText');
+            var btnSpinner = document.getElementById('btnLoginSpinner');
+            var btnLogin = document.getElementById('btnLogin');
             if (btnLogin) btnLogin.disabled = false;
             if (btnText) btnText.innerText = 'Masuk ke Dashboard';
             if (btnSpinner) btnSpinner.classList.add('hidden');
@@ -3306,22 +3322,45 @@
             if (res && res.success && res.user) {
               APP_STATE.authToken = savedToken;
               APP_STATE.currentUser = res.user;
-              showPortalView();
-              fetchFreshData();
+              saveAuthSession(savedToken, res.user);
+              syncUserHeaderUI();
+              if (!cachedUser) {
+                restoreRouteFromHash();
+                fetchFreshData();
+              }
             } else {
-              sessionStorage.removeItem('simora_auth_token');
+              forceLockToLogin((res && res.message) || 'Sesi login telah berakhir. Silakan masuk kembali.');
             }
           })
           .withFailureHandler(function () {
+            var btnText = document.getElementById('btnLoginText');
+            var btnSpinner = document.getElementById('btnLoginSpinner');
+            var btnLogin = document.getElementById('btnLogin');
             if (btnLogin) btnLogin.disabled = false;
             if (btnText) btnText.innerText = 'Masuk ke Dashboard';
             if (btnSpinner) btnSpinner.classList.add('hidden');
-            sessionStorage.removeItem('simora_auth_token');
+            if (!cachedUser) {
+              clearAuthSession();
+            }
           })
           .apiVerifySession(savedToken);
       } else if (savedToken) {
-        sessionStorage.removeItem('simora_auth_token');
+        clearAuthSession();
       }
+
+      // Sinkronisasi Back/Forward browser & buka URL hash langsung
+      window.addEventListener('hashchange', function () {
+        if (APP_STATE.authToken && APP_STATE.currentUser) {
+          restoreRouteFromHash();
+        }
+      });
+
+      // Sinkronisasi logout antar tab browser
+      window.addEventListener('storage', function (e) {
+        if (e.key === 'planova_auth_token' && !e.newValue && APP_STATE.authToken) {
+          forceLockToLogin('Anda telah keluar dari akun di tab lain.');
+        }
+      });
 
       // Dukungan tombol Escape untuk menutup drawer & modal
       document.addEventListener('keydown', function (e) {
@@ -3340,9 +3379,101 @@
     // -------------------------------------------------------------------------
     // 1. SISTEM AUTENTIKASI ANTI-BYPASS, PORTAL KARTU & SKELETON LOADING
     // -------------------------------------------------------------------------
+    function saveAuthSession(token, user) {
+      try {
+        localStorage.setItem('planova_auth_token', token);
+        localStorage.setItem('planova_auth_user', JSON.stringify(user));
+        sessionStorage.setItem('simora_auth_token', token);
+      } catch (_e) {}
+    }
+
+    function getSavedAuthToken() {
+      try {
+        return localStorage.getItem('planova_auth_token') || sessionStorage.getItem('simora_auth_token') || '';
+      } catch (_e) {
+        return '';
+      }
+    }
+
+    function getSavedAuthUser() {
+      try {
+        var raw = localStorage.getItem('planova_auth_user');
+        return raw ? JSON.parse(raw) : null;
+      } catch (_e) {
+        return null;
+      }
+    }
+
+    function clearAuthSession() {
+      try {
+        localStorage.removeItem('planova_auth_token');
+        localStorage.removeItem('planova_auth_user');
+        sessionStorage.removeItem('simora_auth_token');
+        sessionStorage.removeItem('workflow_user');
+      } catch (_e) {}
+    }
+
+    function buildMenuHash(bagian, menuKey) {
+      var b = bagian === 'ASDIG' ? 'ASDIG' : 'RENUS';
+      return '#/' + encodeURIComponent(b) + '/' + encodeURIComponent(menuKey);
+    }
+
+    function updateRouteHash(targetHash) {
+      try {
+        if (window.location.hash !== targetHash) {
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', targetHash);
+          } else {
+            window.location.hash = targetHash;
+          }
+        }
+      } catch (_e) {}
+    }
+
+    function parseCurrentHash() {
+      var raw = String(window.location.hash || '').replace(/^#\/?/, '').trim();
+      if (!raw || raw === 'portal') return { type: 'portal', bagian: null };
+      var parts = raw.split('/').map(function (p) {
+        try { return decodeURIComponent(p); } catch (_e) { return p; }
+      });
+      if (parts[0] === 'portal') {
+        var bPortal = parts[1] === 'ASDIG' ? 'ASDIG' : (parts[1] === 'RENUS' ? 'RENUS' : null);
+        return { type: 'portal', bagian: bPortal };
+      }
+      var b = parts[0] === 'ASDIG' ? 'ASDIG' : (parts[0] === 'RENUS' ? 'RENUS' : null);
+      var m = parts[1] || '';
+      if (b && m && findModuleByKey(m)) {
+        return { type: 'menu', bagian: b, menu: m };
+      }
+      return { type: 'portal', bagian: b };
+    }
+
+    function restoreRouteFromHash() {
+      var route = parseCurrentHash();
+      if (route.type === 'menu' && route.bagian && route.menu) {
+        APP_STATE.selectedBagian = route.bagian;
+        showMainApp(route.menu);
+      } else if (route.bagian) {
+        APP_STATE.selectedBagian = route.bagian;
+        showPortalView(true);
+      } else {
+        showPortalView(false);
+      }
+    }
+
+    function handleMenuLinkClick(ev, bagian, menuKey) {
+      // Biarkan Ctrl+Klik, Cmd+Klik, Shift+Klik, atau Middle-Klik membuka menu di tab baru
+      if (ev && (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey || ev.button !== 0)) {
+        return true;
+      }
+      if (ev && ev.preventDefault) ev.preventDefault();
+      if (bagian) APP_STATE.selectedBagian = bagian === 'ASDIG' ? 'ASDIG' : 'RENUS';
+      selectModule(menuKey);
+      return false;
+    }
+
     function forceLockToLogin(reason) {
-      sessionStorage.removeItem('simora_auth_token');
-      sessionStorage.removeItem('workflow_user');
+      clearAuthSession();
       APP_STATE.authToken = null;
       investmentPage = null;
       investmentElement('investmentRows').replaceChildren();
@@ -3442,10 +3573,10 @@
     function onLoginSuccess(token, user) {
       APP_STATE.authToken = token;
       APP_STATE.currentUser = user;
-      sessionStorage.setItem('simora_auth_token', token);
-      showPortalView();
+      saveAuthSession(token, user);
+      restoreRouteFromHash();
       fetchFreshData();
-      showToast('Selamat Datang!', 'Halo ' + user.nama + ', silakan pilih modul pada portal kartu.', 'success');
+      showToast('Selamat Datang!', 'Halo ' + user.nama + ', silakan pilih bagian dan menu kerja.', 'success');
     }
 
     function syncUserHeaderUI() {
@@ -3593,6 +3724,7 @@
       var subheading = document.getElementById('portalSubheading');
 
       renderBagianCards();
+      updateRouteHash('#/portal');
       if (bagianEl) bagianEl.classList.remove('hidden');
       if (rightEmpty) rightEmpty.classList.remove('hidden');
       if (rightHeader) rightHeader.classList.add('hidden');
@@ -3619,6 +3751,7 @@
       var subheading = document.getElementById('portalSubheading');
 
       renderBagianCards();
+      updateRouteHash('#/portal/' + APP_STATE.selectedBagian);
       if (rightEmpty) rightEmpty.classList.add('hidden');
       if (skel) skel.classList.add('hidden');
       if (heading) heading.innerText = 'Pilih Menu Kerja';
@@ -3657,12 +3790,14 @@
       if (!container) return;
       var activeModules = getActiveModules();
       var html = '';
+      var currentBagian = APP_STATE.selectedBagian || 'RENUS';
       for (var i = 0; i < activeModules.length; i++) {
         var mod = activeModules[i];
         var delayMs = i * 45;
-        html += '<button type="button" onclick="selectModule(\'' + mod.key + '\')" ' +
+        var menuHref = buildMenuHash(currentBagian, mod.key);
+        html += '<a href="' + menuHref + '" onclick="return handleMenuLinkClick(event, \'' + currentBagian + '\', \'' + mod.key + '\')" ' +
           'style="animation-delay:' + delayMs + 'ms" ' +
-          'class="portal-menu-slide-in bg-[#141419] border border-[#23232D] hover:border-[#6B93FF]/60 rounded-2xl p-4 shadow-soft hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between text-left group">' +
+          'class="portal-menu-slide-in bg-[#141419] border border-[#23232D] hover:border-[#6B93FF]/60 rounded-2xl p-4 shadow-soft hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between text-left group no-underline">' +
           '<div class="flex items-start justify-between gap-2.5">' +
           '<h3 class="text-sm font-bold text-white tracking-tight leading-snug">' + escapeHtml(mod.title) + '</h3>' +
           '<span class="w-7 h-7 rounded-full bg-[#1E1E28] text-[#A1A1B2] group-hover:bg-white group-hover:text-[#0D0D12] flex items-center justify-center flex-shrink-0 transition-colors">' +
@@ -3672,7 +3807,7 @@
           '</span>' +
           '</div>' +
           '<p class="text-[11px] text-[#868696] mt-2 leading-relaxed line-clamp-2">' + escapeHtml(mod.desc) + '</p>' +
-          '</button>';
+          '</a>';
       }
       container.innerHTML = html;
     }
@@ -3724,25 +3859,27 @@
         badgeEl.innerText = 'BAGIAN: ' + (APP_STATE.selectedBagian || 'RENUS');
       }
       var activeModules = getActiveModules();
+      var currentBagian = APP_STATE.selectedBagian || 'RENUS';
       var html = '';
       for (var i = 0; i < activeModules.length; i++) {
         var mod = activeModules[i];
         var isActive = APP_STATE.activeMenu === mod.key;
+        var menuHref = buildMenuHash(currentBagian, mod.key);
         var cls = isActive
-          ? 'bento-sidebar-active w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition-all duration-200 text-left'
-          : 'w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-2xl font-semibold text-xs sm:text-sm text-[#8E8E9E] hover:text-white hover:bg-[#1B1B25] transition-all duration-200 text-left';
+          ? 'bento-sidebar-active w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition-all duration-200 text-left no-underline'
+          : 'w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-2xl font-semibold text-xs sm:text-sm text-[#8E8E9E] hover:text-white hover:bg-[#1B1B25] transition-all duration-200 text-left no-underline';
 
         var rightBadge = mod.key === 'overview'
           ? '<span id="badgeTotalJobs" class="text-[11px] px-2 py-0.5 rounded-full ' + (isActive ? 'bg-[#0B5CFF] text-white' : 'bg-[#22222E] text-[#D4D4E0]') + ' font-bold ml-auto">' + APP_STATE.metrics.total + '</span>'
           : '';
 
-        html += '<button type="button" data-menu="' + mod.key + '" onclick="switchMenu(\'' + mod.key + '\')" class="' + cls + '">' +
+        html += '<a href="' + menuHref + '" data-menu="' + mod.key + '" onclick="return handleMenuLinkClick(event, \'' + currentBagian + '\', \'' + mod.key + '\')" class="' + cls + '">' +
           '<svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
           '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="' + mod.icon + '"></path>' +
           '</svg>' +
           '<span class="flex-1 leading-snug">' + escapeHtml(mod.title) + '</span>' +
           rightBadge +
-          '</button>';
+          '</a>';
       }
       container.innerHTML = html;
     }
@@ -3753,7 +3890,11 @@
         return;
       }
       var normalizedKey = (menuKey === 'rekap') ? 'overview' : menuKey;
+      if (!APP_STATE.selectedBagian) {
+        APP_STATE.selectedBagian = normalizedKey === 'pantau-tegakan' ? 'ASDIG' : 'RENUS';
+      }
       APP_STATE.activeMenu = normalizedKey;
+      updateRouteHash(buildMenuHash(APP_STATE.selectedBagian, normalizedKey));
       renderSidebarMenu();
 
       // Tampilkan tanggal hari ini di Topbar (Reference Style: Today, Thu 31 Dec)
