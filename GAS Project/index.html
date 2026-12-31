@@ -184,14 +184,14 @@
     }
 
     /* =========================================================================
-       HERO INVERTED WHITE CARD (Signature Reference Card: "Total revenue")
+       UNIFIED DARK BENTO CARD STYLE (Semua kartu seragam)
        ========================================================================= */
     .bg-brand-lime,
     .bento-hero-card {
-      background: #FFFFFF !important;
-      color: #0D0D12 !important;
-      border: 1px solid rgba(255, 255, 255, 0.92) !important;
-      box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.65) !important;
+      background: var(--bento-card) !important;
+      color: var(--bento-text) !important;
+      border: 1px solid var(--bento-border) !important;
+      box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.55) !important;
     }
 
     .bg-brand-lime h3,
@@ -199,35 +199,35 @@
     .bg-brand-lime span:not(.bento-hero-icon),
     .bento-hero-card h3,
     .bento-hero-card p {
-      color: #0D0D12 !important;
+      color: var(--bento-text) !important;
     }
 
     .bg-brand-lime .opacity-80,
     .bg-brand-lime .opacity-90 {
-      color: #525262 !important;
+      color: var(--bento-text-muted) !important;
       opacity: 1 !important;
     }
 
     .bg-brand-lime .bg-black\/10 {
-      background-color: var(--bento-blue-vivid) !important;
-      color: #FFFFFF !important;
-      box-shadow: 0 6px 16px -3px rgba(11, 92, 255, 0.45);
+      background-color: rgba(107, 147, 255, 0.16) !important;
+      color: #93B4FF !important;
+      box-shadow: none;
     }
 
     .bg-brand-lime .bg-black\/10 svg {
-      color: #FFFFFF !important;
+      color: #93B4FF !important;
     }
 
     .bg-brand-lime .bg-white\/75,
     .bg-brand-lime .bg-white\/80 {
-      background-color: #B9F6CA !important;
-      color: #064E3B !important;
+      background-color: rgba(107, 147, 255, 0.16) !important;
+      color: #93B4FF !important;
     }
 
-    /* Avatar circles using bg-brand-lime keep crisp white/periwinkle ring */
+    /* Avatar circles */
     #portalAvatarText,
     #userAvatarText {
-      color: #0D0D12 !important;
+      color: #FFFFFF !important;
     }
 
     /* =========================================================================
@@ -269,17 +269,10 @@
       color: #0D0D12 !important;
     }
 
-    /* =========================================================================
-       PASTEL COLORED TOP-TAB KPI STRIPS (Order List Reference Style)
-       ========================================================================= */
-    .bento-kpi-grid > div:nth-child(2) {
-      border-top: 3px solid var(--bento-blue) !important;
-    }
-    .bento-kpi-grid > div:nth-child(3) {
-      border-top: 3px solid var(--bento-peach) !important;
-    }
-    .bento-kpi-grid > div:nth-child(4) {
-      border-top: 3px solid var(--bento-mint) !important;
+    /* Uniform KPI Grid Cards */
+    .bento-kpi-grid > div {
+      background-color: var(--bento-card) !important;
+      border: 1px solid var(--bento-border) !important;
     }
 
     /* Soft Tinted Badges & Icon Pills (Dark-Friendly Pastel) */
@@ -3537,19 +3530,11 @@
       var html = '';
       for (var i = 0; i < divisions.length; i++) {
         var div = divisions[i];
-        var cardCls = div.hero
-          ? 'bento-hero-card bento-white-surface bg-brand-lime text-brand-limeDark rounded-[26px] p-7 border border-white hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between text-left group'
-          : 'bg-[#141419] border border-[#23232D] border-t-[3px] border-t-[#6B93FF] hover:border-[#6B93FF]/60 rounded-[26px] p-7 shadow-card hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between text-left group';
-        var iconCls = div.hero
-          ? 'w-12 h-12 rounded-2xl bg-[#0B5CFF] text-white flex items-center justify-center shadow-md'
-          : 'w-12 h-12 rounded-2xl bg-[#1E1E28] text-[#9EB8FF] group-hover:bg-[#6B93FF] group-hover:text-[#0D0D12] flex items-center justify-center transition-colors';
-        var arrowCls = div.hero
-          ? 'w-9 h-9 rounded-full bg-[#0B5CFF] text-white flex items-center justify-center shadow-md'
-          : 'w-9 h-9 rounded-full bg-[#22222E] text-[#D4D4E0] group-hover:bg-white group-hover:text-[#0D0D12] flex items-center justify-center transition-colors';
-        var pillCls = div.hero
-          ? 'inline-flex items-center text-[11px] font-bold px-3 py-1 rounded-full bg-[#B9F6CA] text-[#064E3B]'
-          : 'inline-flex items-center text-[11px] font-bold px-3 py-1 rounded-full bg-[#1E1E28] text-[#9EB8FF]';
-        var footerCls = div.hero ? 'border-slate-200/80 text-[#0B5CFF]' : 'border-[#23232D] text-[#9EB8FF]';
+        var cardCls = 'bg-[#141419] border border-[#23232D] hover:border-[#6B93FF]/60 rounded-[26px] p-7 shadow-card hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between text-left group';
+        var iconCls = 'w-12 h-12 rounded-2xl bg-[#1E1E28] text-[#9EB8FF] group-hover:bg-[#6B93FF] group-hover:text-[#0D0D12] flex items-center justify-center transition-colors';
+        var arrowCls = 'w-9 h-9 rounded-full bg-[#22222E] text-[#D4D4E0] group-hover:bg-white group-hover:text-[#0D0D12] flex items-center justify-center transition-colors';
+        var pillCls = 'inline-flex items-center text-[11px] font-bold px-3 py-1 rounded-full bg-[#1E1E28] text-[#9EB8FF]';
+        var footerCls = 'border-[#23232D] text-[#9EB8FF]';
 
         html += '<button type="button" onclick="selectBagian(\'' + div.key + '\')" class="' + cardCls + '">' +
           '<div>' +
@@ -3666,20 +3651,11 @@
       var html = '';
       for (var i = 0; i < activeModules.length; i++) {
         var mod = activeModules[i];
-        var isHero = i === 0;
-        var cardCls = isHero
-          ? 'bento-hero-card bento-white-surface bg-brand-lime text-brand-limeDark rounded-[24px] p-6 border border-white hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between text-left group'
-          : 'bg-[#141419] border border-[#23232D] hover:border-[#6B93FF]/50 rounded-[24px] p-6 shadow-card hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between text-left group';
-        var iconCls = isHero
-          ? 'w-11 h-11 rounded-2xl bg-[#0B5CFF] text-white flex items-center justify-center shadow-md'
-          : 'w-11 h-11 rounded-2xl bg-[#1E1E28] text-[#9EB8FF] group-hover:bg-[#6B93FF] group-hover:text-[#0D0D12] flex items-center justify-center transition-colors duration-200';
-        var arrowCls = isHero
-          ? 'w-8 h-8 rounded-full bg-[#0B5CFF] text-white flex items-center justify-center shadow-md'
-          : 'w-8 h-8 rounded-full bg-[#22222E] text-[#D4D4E0] group-hover:bg-white group-hover:text-[#0D0D12] flex items-center justify-center transition-colors';
-        var badgeCls = isHero
-          ? 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#B9F6CA] text-[#064E3B]'
-          : 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#1E1E28] text-[#9EB8FF]';
-        var dividerCls = isHero ? 'border-slate-200/80 text-[#0B5CFF]' : 'border-[#23232D] text-[#9EB8FF]';
+        var cardCls = 'bg-[#141419] border border-[#23232D] hover:border-[#6B93FF]/60 rounded-[24px] p-6 shadow-card hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between text-left group';
+        var iconCls = 'w-11 h-11 rounded-2xl bg-[#1E1E28] text-[#9EB8FF] group-hover:bg-[#6B93FF] group-hover:text-[#0D0D12] flex items-center justify-center transition-colors duration-200';
+        var arrowCls = 'w-8 h-8 rounded-full bg-[#22222E] text-[#D4D4E0] group-hover:bg-white group-hover:text-[#0D0D12] flex items-center justify-center transition-colors';
+        var badgeCls = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#1E1E28] text-[#9EB8FF]';
+        var dividerCls = 'border-[#23232D] text-[#9EB8FF]';
 
         html += '<button type="button" onclick="selectModule(\'' + mod.key + '\')" class="' + cardCls + '">' +
           '<div>' +
