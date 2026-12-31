@@ -599,27 +599,40 @@
     <div class="flex-1 max-w-6xl w-full mx-auto px-6 py-8 md:py-10 space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span
-            class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-lavender text-brand-purpleDark mb-2">
-            Portal Modul Terpadu
-          </span>
-          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Pilih Menu Kerja</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">Klik salah satu kartu di bawah ini untuk masuk ke halaman
-            modul yang dituju.</p>
+          <div class="flex items-center flex-wrap gap-2 mb-2">
+            <button id="portalBackBtn" type="button" onclick="showBagianSelector()"
+              class="hidden inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#181822] border border-[#2B2B38] text-[#D4D4E0] hover:bg-white hover:text-[#0D0D12] transition-all">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"></path>
+              </svg>
+              <span>Ganti Bagian</span>
+            </button>
+            <span id="portalBadgeText"
+              class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-lavender text-brand-purpleDark">
+              Pilih Bagian Kerja
+            </span>
+          </div>
+          <h2 id="portalHeading" class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Pilih Bagian</h2>
+          <p id="portalSubheading" class="text-xs sm:text-sm text-slate-500 mt-1">Pilih bagian kerja terlebih dahulu untuk menampilkan menu kerja yang sesuai.</p>
         </div>
         <div id="portalStatusPill"
           class="inline-flex items-center space-x-2 px-3.5 py-2 rounded-2xl bg-white border border-brand-border text-xs font-semibold text-slate-600 shadow-sm self-start sm:self-auto">
           <span class="w-2 h-2 rounded-full bg-brand-purple animate-ping"></span>
-          <span>Menyiapkan modul...</span>
+          <span>Menyiapkan bagian...</span>
         </div>
       </div>
 
+      <!-- STEP 1: GRID PILIH BAGIAN (ASDIG / RENUS) -->
+      <div id="portalBagianCards" class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
+        <!-- Kartu Bagian ASDIG & RENUS diinjeksi via JS -->
+      </div>
+
       <!-- SKELETON SCREEN LOADING (BERKEDIP) -->
-      <div id="portalSkeleton" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div id="portalSkeleton" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         <!-- Placeholder Kartu Skeleton diinjeksi via JS -->
       </div>
 
-      <!-- GRID KARTU MENU ASLI -->
+      <!-- STEP 2: GRID KARTU MENU ASLI -->
       <div id="portalCards" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         <!-- Kartu Modul diinjeksi via JS -->
       </div>
@@ -671,8 +684,20 @@
 
         <!-- BILAH NAVIGASI SAMPING (SIDEBAR NAVIGATION) -->
         <nav id="sidebarNav" class="space-y-1.5">
+          <!-- Info Bagian Aktif & Tombol Ganti Bagian -->
+          <div class="flex items-center justify-between px-3 py-2 mb-2 rounded-2xl bg-[#181822] border border-[#262632]">
+            <div class="flex items-center space-x-2 min-w-0">
+              <span class="w-2 h-2 rounded-full bg-[#6B93FF] flex-shrink-0"></span>
+              <span id="sidebarBagianBadge" class="text-[11px] font-extrabold tracking-wider text-white uppercase truncate">BAGIAN: RENUS</span>
+            </div>
+            <button type="button" onclick="showPortalView(false)" title="Ganti Bagian (ASDIG / RENUS)"
+              class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#242432] text-[#9EB8FF] hover:bg-white hover:text-[#0D0D12] transition-all flex-shrink-0">
+              Ganti
+            </button>
+          </div>
+
           <!-- Tombol Kembali ke Portal Kartu -->
-          <button type="button" onclick="showPortalView()"
+          <button type="button" onclick="showPortalView(true)"
             class="w-full flex items-center space-x-3 px-3.5 py-2.5 mb-3 rounded-2xl font-bold text-xs text-slate-700 bg-slate-100 hover:bg-brand-lime hover:text-brand-limeDark transition-all duration-200">
             <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -2999,7 +3024,18 @@
   <!-- JAVASCRIPT KONTROLLER APLIKASI (STATE & IN-MEMORY CACHE) -->
   <!-- ========================================================================= -->
   <script>
-    // Konfigurasi Daftar Modul (Single Source of Truth untuk Portal Kartu & Side Menu)
+    // Konfigurasi Daftar Modul Bagian ASDIG
+    var ASDIG_MODULES_CONFIG = [
+      {
+        key: 'pantau-tegakan',
+        title: 'Pantau Tegakan',
+        category: 'Bagian ASDIG',
+        desc: 'Pemantauan kondisi tegakan, status inspeksi lapangan, dan tindak lanjut pemeliharaan.',
+        icon: 'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z'
+      }
+    ];
+
+    // Konfigurasi Daftar Modul Bagian RENUS (Single Source of Truth untuk Portal Kartu & Side Menu)
     var MODULES_CONFIG = [
       {
         key: 'overview',
@@ -3181,6 +3217,7 @@
     var APP_STATE = {
       authToken: null,
       currentUser: null,
+      selectedBagian: null,
       activeMenu: 'overview',
       jobs: [],
       filteredJobs: [],
@@ -3300,6 +3337,7 @@
       renderInvestmentSummary(null);
       ['investmentYear', 'investmentCluster', 'investmentProgressFilter'].forEach(function (id) { investmentElement(id).value = ''; });
       APP_STATE.currentUser = null;
+      APP_STATE.selectedBagian = null;
       APP_STATE.jobs = [];
       APP_STATE.filteredJobs = [];
       APP_STATE.budgets = { 'anggaran-operasi': null, 'anggaran-investasi': null };
@@ -3459,12 +3497,163 @@
       renderProfileCardSkeleton('investmentSkeleton', 3);
     }
 
+    function getActiveModules() {
+      return APP_STATE.selectedBagian === 'ASDIG' ? ASDIG_MODULES_CONFIG : MODULES_CONFIG;
+    }
+
+    function findModuleByKey(key) {
+      var all = ASDIG_MODULES_CONFIG.concat(MODULES_CONFIG);
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].key === key) return all[i];
+      }
+      return null;
+    }
+
+    function renderBagianCards() {
+      var container = document.getElementById('portalBagianCards');
+      if (!container) return;
+
+      var divisions = [
+        {
+          key: 'ASDIG',
+          title: 'ASDIG',
+          subtitle: 'Aset & Digitalisasi',
+          desc: 'Akses menu pemantauan lapangan dan pengelolaan aset tegakan secara terpusat.',
+          countText: ASDIG_MODULES_CONFIG.length + ' Menu Kerja • Pantau Tegakan',
+          icon: 'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z',
+          hero: true
+        },
+        {
+          key: 'RENUS',
+          title: 'RENUS',
+          subtitle: 'Perencanaan & Evaluasi',
+          desc: 'Akses seluruh menu perencanaan, anggaran operasi & investasi, jadwal penyaluran, dan kinerja KPI.',
+          countText: MODULES_CONFIG.length + ' Menu Kerja',
+          icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
+          hero: false
+        }
+      ];
+
+      var html = '';
+      for (var i = 0; i < divisions.length; i++) {
+        var div = divisions[i];
+        var cardCls = div.hero
+          ? 'bento-hero-card bento-white-surface bg-brand-lime text-brand-limeDark rounded-[26px] p-7 border border-white hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between text-left group'
+          : 'bg-[#141419] border border-[#23232D] border-t-[3px] border-t-[#6B93FF] hover:border-[#6B93FF]/60 rounded-[26px] p-7 shadow-card hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between text-left group';
+        var iconCls = div.hero
+          ? 'w-12 h-12 rounded-2xl bg-[#0B5CFF] text-white flex items-center justify-center shadow-md'
+          : 'w-12 h-12 rounded-2xl bg-[#1E1E28] text-[#9EB8FF] group-hover:bg-[#6B93FF] group-hover:text-[#0D0D12] flex items-center justify-center transition-colors';
+        var arrowCls = div.hero
+          ? 'w-9 h-9 rounded-full bg-[#0B5CFF] text-white flex items-center justify-center shadow-md'
+          : 'w-9 h-9 rounded-full bg-[#22222E] text-[#D4D4E0] group-hover:bg-white group-hover:text-[#0D0D12] flex items-center justify-center transition-colors';
+        var pillCls = div.hero
+          ? 'inline-flex items-center text-[11px] font-bold px-3 py-1 rounded-full bg-[#B9F6CA] text-[#064E3B]'
+          : 'inline-flex items-center text-[11px] font-bold px-3 py-1 rounded-full bg-[#1E1E28] text-[#9EB8FF]';
+        var footerCls = div.hero ? 'border-slate-200/80 text-[#0B5CFF]' : 'border-[#23232D] text-[#9EB8FF]';
+
+        html += '<button type="button" onclick="selectBagian(\'' + div.key + '\')" class="' + cardCls + '">' +
+          '<div>' +
+          '<div class="flex items-center justify-between mb-5">' +
+          '<div class="' + iconCls + '">' +
+          '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
+          '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="' + div.icon + '"></path>' +
+          '</svg>' +
+          '</div>' +
+          '<span class="' + arrowCls + '">' +
+          '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
+          '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M7 17L17 7M17 7H9M17 7v8"></path>' +
+          '</svg>' +
+          '</span>' +
+          '</div>' +
+          '<span class="' + pillCls + '">' + escapeHtml(div.countText) + '</span>' +
+          '<h3 class="text-2xl font-extrabold mt-4 tracking-tight">' + escapeHtml(div.title) + '</h3>' +
+          '<p class="text-xs font-bold opacity-70 mt-0.5">' + escapeHtml(div.subtitle) + '</p>' +
+          '<p class="text-xs opacity-75 mt-2.5 leading-relaxed">' + escapeHtml(div.desc) + '</p>' +
+          '</div>' +
+          '<div class="mt-6 pt-4 border-t flex items-center justify-between text-xs font-bold ' + footerCls + '">' +
+          '<span>Pilih Bagian ' + escapeHtml(div.title) + '</span>' +
+          '<span>↗</span>' +
+          '</div>' +
+          '</button>';
+      }
+      container.innerHTML = html;
+    }
+
+    function showBagianSelector() {
+      APP_STATE.selectedBagian = null;
+      if (APP_STATE.portalTimer) clearTimeout(APP_STATE.portalTimer);
+
+      var bagianEl = document.getElementById('portalBagianCards');
+      var skel = document.getElementById('portalSkeleton');
+      var cards = document.getElementById('portalCards');
+      var backBtn = document.getElementById('portalBackBtn');
+      var badge = document.getElementById('portalBadgeText');
+      var heading = document.getElementById('portalHeading');
+      var subheading = document.getElementById('portalSubheading');
+      var statusPill = document.getElementById('portalStatusPill');
+
+      renderBagianCards();
+      if (bagianEl) bagianEl.classList.remove('hidden');
+      if (skel) skel.classList.add('hidden');
+      if (cards) cards.classList.add('hidden');
+      if (backBtn) backBtn.classList.add('hidden');
+      if (badge) badge.innerText = 'Pilih Bagian Kerja';
+      if (heading) heading.innerText = 'Pilih Bagian';
+      if (subheading) subheading.innerText = 'Pilih bagian kerja Anda terlebih dahulu (ASDIG atau RENUS) sebelum masuk ke menu kerja.';
+      if (statusPill) {
+        statusPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>2 Bagian Tersedia</span>';
+      }
+    }
+
+    function selectBagian(bagianKey) {
+      if (!APP_STATE.authToken || !APP_STATE.currentUser) {
+        forceLockToLogin('Silakan login terlebih dahulu.');
+        return;
+      }
+      APP_STATE.selectedBagian = bagianKey === 'ASDIG' ? 'ASDIG' : 'RENUS';
+      var activeModules = getActiveModules();
+
+      var bagianEl = document.getElementById('portalBagianCards');
+      var skel = document.getElementById('portalSkeleton');
+      var cards = document.getElementById('portalCards');
+      var backBtn = document.getElementById('portalBackBtn');
+      var badge = document.getElementById('portalBadgeText');
+      var heading = document.getElementById('portalHeading');
+      var subheading = document.getElementById('portalSubheading');
+      var statusPill = document.getElementById('portalStatusPill');
+
+      if (bagianEl) bagianEl.classList.add('hidden');
+      if (backBtn) backBtn.classList.remove('hidden');
+      if (badge) badge.innerText = 'Bagian ' + APP_STATE.selectedBagian;
+      if (heading) heading.innerText = 'Pilih Menu Kerja — ' + APP_STATE.selectedBagian;
+      if (subheading) subheading.innerText = 'Klik salah satu kartu di bawah ini untuk masuk ke halaman modul Bagian ' + APP_STATE.selectedBagian + '.';
+
+      renderPortalSkeleton();
+      renderPortalCards();
+
+      if (skel) skel.classList.remove('hidden');
+      if (cards) cards.classList.add('hidden');
+      if (statusPill) {
+        statusPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-brand-purple animate-ping"></span><span>Memuat modul ' + APP_STATE.selectedBagian + '...</span>';
+      }
+
+      if (APP_STATE.portalTimer) clearTimeout(APP_STATE.portalTimer);
+      APP_STATE.portalTimer = setTimeout(function () {
+        if (skel) skel.classList.add('hidden');
+        if (cards) cards.classList.remove('hidden');
+        if (statusPill) {
+          statusPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>' + activeModules.length + ' Modul Siap</span>';
+        }
+      }, 450);
+    }
+
     function renderPortalSkeleton() {
       initMenuSkeletons();
       var container = document.getElementById('portalSkeleton');
       if (!container) return;
+      var activeModules = getActiveModules();
       var html = '';
-      for (var i = 0; i < MODULES_CONFIG.length; i++) {
+      for (var i = 0; i < activeModules.length; i++) {
         html += buildProfileSkeletonCardHtml('');
       }
       container.innerHTML = html;
@@ -3473,9 +3662,10 @@
     function renderPortalCards() {
       var container = document.getElementById('portalCards');
       if (!container) return;
+      var activeModules = getActiveModules();
       var html = '';
-      for (var i = 0; i < MODULES_CONFIG.length; i++) {
-        var mod = MODULES_CONFIG[i];
+      for (var i = 0; i < activeModules.length; i++) {
+        var mod = activeModules[i];
         var isHero = i === 0;
         var cardCls = isHero
           ? 'bento-hero-card bento-white-surface bg-brand-lime text-brand-limeDark rounded-[24px] p-6 border border-white hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between text-left group'
@@ -3518,7 +3708,7 @@
       container.innerHTML = html;
     }
 
-    function showPortalView() {
+    function showPortalView(keepBagian) {
       if (!APP_STATE.authToken || !APP_STATE.currentUser) {
         forceLockToLogin('Silakan login terlebih dahulu.');
         return;
@@ -3528,27 +3718,11 @@
       document.getElementById('portalView').classList.remove('hidden');
       syncUserHeaderUI();
 
-      var skel = document.getElementById('portalSkeleton');
-      var cards = document.getElementById('portalCards');
-      var statusPill = document.getElementById('portalStatusPill');
-
-      renderPortalSkeleton();
-      renderPortalCards();
-
-      if (skel) skel.classList.remove('hidden');
-      if (cards) cards.classList.add('hidden');
-      if (statusPill) {
-        statusPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-brand-purple animate-ping"></span><span>Memuat kartu modul...</span>';
+      if (keepBagian && APP_STATE.selectedBagian) {
+        selectBagian(APP_STATE.selectedBagian);
+      } else {
+        showBagianSelector();
       }
-
-      if (APP_STATE.portalTimer) clearTimeout(APP_STATE.portalTimer);
-      APP_STATE.portalTimer = setTimeout(function () {
-        if (skel) skel.classList.add('hidden');
-        if (cards) cards.classList.remove('hidden');
-        if (statusPill) {
-          statusPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>' + MODULES_CONFIG.length + ' Modul Siap</span>';
-        }
-      }, 850);
     }
 
     function selectModule(menuKey) {
@@ -3576,9 +3750,14 @@
     function renderSidebarMenu() {
       var container = document.getElementById('sidebarMenuItems');
       if (!container) return;
+      var badgeEl = document.getElementById('sidebarBagianBadge');
+      if (badgeEl) {
+        badgeEl.innerText = 'BAGIAN: ' + (APP_STATE.selectedBagian || 'RENUS');
+      }
+      var activeModules = getActiveModules();
       var html = '';
-      for (var i = 0; i < MODULES_CONFIG.length; i++) {
-        var mod = MODULES_CONFIG[i];
+      for (var i = 0; i < activeModules.length; i++) {
+        var mod = activeModules[i];
         var isActive = APP_STATE.activeMenu === mod.key;
         var cls = isActive
           ? 'bento-sidebar-active w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition-all duration-200 text-left'
@@ -3631,13 +3810,7 @@
       var topTitle = document.getElementById('topbarTitle');
       var topSubtitle = document.getElementById('topbarSubtitle');
 
-      var mod = null;
-      for (var i = 0; i < MODULES_CONFIG.length; i++) {
-        if (MODULES_CONFIG[i].key === normalizedKey) {
-          mod = MODULES_CONFIG[i];
-          break;
-        }
-      }
+      var mod = findModuleByKey(normalizedKey);
 
       if (normalizedKey === 'overview' || !mod) {
         if (viewRekap) viewRekap.classList.remove('hidden');
