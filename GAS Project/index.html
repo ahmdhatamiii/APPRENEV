@@ -379,6 +379,38 @@
       backdrop-filter: blur(6px);
     }
 
+    /* Animasi Menu Keluar ke Sisi Kanan (Split Portal) */
+    @keyframes portalSlideOutRight {
+      0% {
+        opacity: 0;
+        transform: translateX(-32px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    .portal-menu-slide-in {
+      opacity: 0;
+      animation: portalSlideOutRight 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes portalPanelFadeRight {
+      0% {
+        opacity: 0;
+        transform: translateX(-18px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .portal-panel-reveal {
+      animation: portalPanelFadeRight 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
     /* Animasi Skeleton Screen Loading Berkedip & Shimmer (Dark Mode) */
     @keyframes skeletonBlink {
       0%, 100% { opacity: 1; }
@@ -588,37 +620,50 @@
       </div>
     </header>
 
-    <!-- Konten Utama Portal Kartu -->
-    <div class="flex-1 max-w-5xl w-full mx-auto px-6 py-8 md:py-12 space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div class="flex items-center flex-wrap gap-2 mb-2">
-            <button id="portalBackBtn" type="button" onclick="showBagianSelector()"
-              class="hidden inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#181822] border border-[#2B2B38] text-[#D4D4E0] hover:bg-white hover:text-[#0D0D12] transition-all">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"></path>
-              </svg>
-              <span>Ganti Bagian</span>
-            </button>
+    <!-- Konten Utama Portal Kartu (Split Kiri: Bagian, Kanan: Menu Keluar Beranimasi) -->
+    <div class="flex-1 max-w-6xl w-full mx-auto px-6 py-8 md:py-10 space-y-6">
+      <div>
+        <h2 id="portalHeading" class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Pilih Bagian</h2>
+        <p id="portalSubheading" class="text-xs sm:text-sm text-slate-500 mt-1">Klik salah satu bagian di sebelah kiri untuk menampilkan menu kerja di sisi kanan.</p>
+      </div>
+
+      <div class="flex flex-col lg:flex-row items-start gap-6">
+        <!-- SISI KIRI: KARTU PILIH BAGIAN (ASDIG / RENUS) -->
+        <div class="w-full lg:w-[320px] flex-shrink-0 space-y-3">
+          <div id="portalBagianCards" class="flex flex-col gap-3">
+            <!-- Kartu Bagian ASDIG & RENUS diinjeksi via JS -->
           </div>
-          <h2 id="portalHeading" class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">Pilih Bagian</h2>
-          <p id="portalSubheading" class="text-xs sm:text-sm text-slate-500 mt-1">Pilih bagian kerja terlebih dahulu untuk menampilkan menu kerja yang sesuai.</p>
         </div>
-      </div>
 
-      <!-- STEP 1: GRID PILIH BAGIAN (ASDIG / RENUS) -->
-      <div id="portalBagianCards" class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
-        <!-- Kartu Bagian ASDIG & RENUS diinjeksi via JS -->
-      </div>
+        <!-- SISI KANAN: AREA MENU KERJA YANG KELUAR BERANIMASI -->
+        <div class="flex-1 w-full min-w-0">
+          <!-- Placeholder sebelum Bagian diklik -->
+          <div id="portalRightEmpty"
+            class="rounded-2xl border border-dashed border-[#242430] bg-[#111116]/60 px-6 py-12 text-center">
+            <div class="w-10 h-10 rounded-xl bg-[#1A1A24] text-[#6B93FF] flex items-center justify-center mx-auto mb-3">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+              </svg>
+            </div>
+            <p class="text-sm font-bold text-[#D4D4E0]">Pilih Bagian di Sebelah Kiri</p>
+            <p class="text-xs text-[#727284] mt-1">Daftar menu kerja akan muncul di sini sesuai bagian yang Anda pilih.</p>
+          </div>
 
-      <!-- SKELETON SCREEN LOADING (BERKEDIP) -->
-      <div id="portalSkeleton" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
-        <!-- Placeholder Kartu Skeleton diinjeksi via JS -->
-      </div>
+          <!-- Header Panel Kanan saat Bagian aktif -->
+          <div id="portalRightHeader" class="hidden mb-3 flex items-center justify-between">
+            <span id="portalRightTitle" class="text-xs font-bold uppercase tracking-wider text-[#9EB8FF]">Menu Kerja</span>
+          </div>
 
-      <!-- STEP 2: GRID KARTU MENU ASLI -->
-      <div id="portalCards" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
-        <!-- Kartu Modul diinjeksi via JS -->
+          <!-- SKELETON SCREEN LOADING (BERKEDIP) -->
+          <div id="portalSkeleton" class="hidden grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
+            <!-- Placeholder Kartu Skeleton diinjeksi via JS -->
+          </div>
+
+          <!-- GRID KARTU MENU ASLI -->
+          <div id="portalCards" class="hidden grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
+            <!-- Kartu Modul diinjeksi via JS -->
+          </div>
+        </div>
       </div>
     </div>
 
@@ -3519,25 +3564,39 @@
       var html = '';
       for (var i = 0; i < divisions.length; i++) {
         var div = divisions[i];
+        var isSelected = APP_STATE.selectedBagian === div.key;
+        var hasAnySelected = !!APP_STATE.selectedBagian;
+        var cardStateCls = isSelected
+          ? 'bg-[#191C28] border-[#6B93FF] shadow-[0_8px_28px_-8px_rgba(107,147,255,0.35)]'
+          : (hasAnySelected
+            ? 'bg-[#141419] border-[#23232D] opacity-65 hover:opacity-100 hover:border-[#6B93FF]/50'
+            : 'bg-[#141419] border-[#23232D] hover:border-[#6B93FF]/60');
+        var iconStateCls = isSelected
+          ? 'bg-[#6B93FF] text-[#0D0D12]'
+          : 'bg-[#1E1E28] text-[#9EB8FF] group-hover:bg-[#6B93FF] group-hover:text-[#0D0D12]';
+        var arrowStateCls = isSelected
+          ? 'bg-white text-[#0D0D12] translate-x-0.5'
+          : 'bg-[#1E1E28] text-[#A1A1B2] group-hover:bg-white group-hover:text-[#0D0D12]';
+
         html += '<button type="button" onclick="selectBagian(\'' + div.key + '\')" ' +
-          'class="w-full bg-[#141419] border border-[#23232D] hover:border-[#6B93FF]/60 rounded-2xl px-5 py-4 shadow-soft hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-between gap-4 text-left group">' +
-          '<div class="flex items-center gap-4 min-w-0">' +
-          '<div class="w-11 h-11 rounded-xl bg-[#1E1E28] text-[#9EB8FF] group-hover:bg-[#6B93FF] group-hover:text-[#0D0D12] flex items-center justify-center flex-shrink-0 transition-colors">' +
+          'class="w-full border rounded-2xl px-4 py-3.5 transition-all duration-200 flex items-center justify-between gap-3 text-left group ' + cardStateCls + '">' +
+          '<div class="flex items-center gap-3.5 min-w-0">' +
+          '<div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-colors ' + iconStateCls + '">' +
           '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
           '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="' + div.icon + '"></path>' +
           '</svg>' +
           '</div>' +
           '<div class="min-w-0">' +
-          '<div class="flex items-center gap-2.5">' +
-          '<h3 class="text-base font-extrabold text-white tracking-tight">' + escapeHtml(div.title) + '</h3>' +
-          '<span class="whitespace-nowrap text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#1E1E28] text-[#9EB8FF]">' + escapeHtml(div.countText) + '</span>' +
+          '<div class="flex items-center gap-2">' +
+          '<h3 class="text-sm font-extrabold text-white tracking-tight">' + escapeHtml(div.title) + '</h3>' +
+          '<span class="whitespace-nowrap text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1E1E28] text-[#9EB8FF]">' + escapeHtml(div.countText) + '</span>' +
           '</div>' +
-          '<p class="text-xs text-[#868696] mt-1 truncate">' + escapeHtml(div.subtitle) + '</p>' +
+          '<p class="text-[11px] text-[#868696] mt-0.5 truncate">' + escapeHtml(div.subtitle) + '</p>' +
           '</div>' +
           '</div>' +
-          '<span class="w-8 h-8 rounded-full bg-[#1E1E28] text-[#A1A1B2] group-hover:bg-white group-hover:text-[#0D0D12] flex items-center justify-center flex-shrink-0 transition-colors">' +
+          '<span class="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 transition-all ' + arrowStateCls + '">' +
           '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
-          '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M7 17L17 7M17 7H9M17 7v8"></path>' +
+          '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"></path>' +
           '</svg>' +
           '</span>' +
           '</button>';
@@ -3550,25 +3609,21 @@
       if (APP_STATE.portalTimer) clearTimeout(APP_STATE.portalTimer);
 
       var bagianEl = document.getElementById('portalBagianCards');
+      var rightEmpty = document.getElementById('portalRightEmpty');
+      var rightHeader = document.getElementById('portalRightHeader');
       var skel = document.getElementById('portalSkeleton');
       var cards = document.getElementById('portalCards');
-      var backBtn = document.getElementById('portalBackBtn');
-      var badge = document.getElementById('portalBadgeText');
       var heading = document.getElementById('portalHeading');
       var subheading = document.getElementById('portalSubheading');
-      var statusPill = document.getElementById('portalStatusPill');
 
       renderBagianCards();
       if (bagianEl) bagianEl.classList.remove('hidden');
+      if (rightEmpty) rightEmpty.classList.remove('hidden');
+      if (rightHeader) rightHeader.classList.add('hidden');
       if (skel) skel.classList.add('hidden');
       if (cards) cards.classList.add('hidden');
-      if (backBtn) backBtn.classList.add('hidden');
-      if (badge) badge.innerText = 'Pilih Bagian Kerja';
       if (heading) heading.innerText = 'Pilih Bagian';
-      if (subheading) subheading.innerText = 'Pilih bagian kerja Anda terlebih dahulu (ASDIG atau RENUS) sebelum masuk ke menu kerja.';
-      if (statusPill) {
-        statusPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>2 Bagian Tersedia</span>';
-      }
+      if (subheading) subheading.innerText = 'Klik salah satu bagian di sebelah kiri untuk menampilkan menu kerja di sisi kanan.';
     }
 
     function selectBagian(bagianKey) {
@@ -3579,38 +3634,34 @@
       APP_STATE.selectedBagian = bagianKey === 'ASDIG' ? 'ASDIG' : 'RENUS';
       var activeModules = getActiveModules();
 
-      var bagianEl = document.getElementById('portalBagianCards');
+      var rightEmpty = document.getElementById('portalRightEmpty');
+      var rightHeader = document.getElementById('portalRightHeader');
+      var rightTitle = document.getElementById('portalRightTitle');
       var skel = document.getElementById('portalSkeleton');
       var cards = document.getElementById('portalCards');
-      var backBtn = document.getElementById('portalBackBtn');
-      var badge = document.getElementById('portalBadgeText');
       var heading = document.getElementById('portalHeading');
       var subheading = document.getElementById('portalSubheading');
-      var statusPill = document.getElementById('portalStatusPill');
 
-      if (bagianEl) bagianEl.classList.add('hidden');
-      if (backBtn) backBtn.classList.remove('hidden');
-      if (badge) badge.innerText = 'Bagian ' + APP_STATE.selectedBagian;
-      if (heading) heading.innerText = 'Pilih Menu Kerja — ' + APP_STATE.selectedBagian;
-      if (subheading) subheading.innerText = 'Klik salah satu kartu di bawah ini untuk masuk ke halaman modul Bagian ' + APP_STATE.selectedBagian + '.';
+      renderBagianCards();
+      if (rightEmpty) rightEmpty.classList.add('hidden');
+      if (skel) skel.classList.add('hidden');
+      if (heading) heading.innerText = 'Pilih Menu Kerja';
+      if (subheading) subheading.innerText = 'Bagian ' + APP_STATE.selectedBagian + ' aktif — pilih salah satu menu di sebelah kanan.';
 
-      renderPortalSkeleton();
-      renderPortalCards();
-
-      if (skel) skel.classList.remove('hidden');
-      if (cards) cards.classList.add('hidden');
-      if (statusPill) {
-        statusPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-brand-purple animate-ping"></span><span>Memuat modul ' + APP_STATE.selectedBagian + '...</span>';
+      if (rightHeader) {
+        rightHeader.classList.remove('hidden', 'portal-panel-reveal');
+        void rightHeader.offsetWidth;
+        rightHeader.classList.add('portal-panel-reveal');
+      }
+      if (rightTitle) {
+        rightTitle.innerText = 'Menu Kerja — ' + APP_STATE.selectedBagian + ' (' + activeModules.length + ' Menu)';
       }
 
       if (APP_STATE.portalTimer) clearTimeout(APP_STATE.portalTimer);
-      APP_STATE.portalTimer = setTimeout(function () {
-        if (skel) skel.classList.add('hidden');
-        if (cards) cards.classList.remove('hidden');
-        if (statusPill) {
-          statusPill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>' + activeModules.length + ' Modul Siap</span>';
-        }
-      }, 450);
+      renderPortalCards();
+      if (cards) {
+        cards.classList.remove('hidden');
+      }
     }
 
     function renderPortalSkeleton() {
@@ -3632,8 +3683,10 @@
       var html = '';
       for (var i = 0; i < activeModules.length; i++) {
         var mod = activeModules[i];
+        var delayMs = i * 45;
         html += '<button type="button" onclick="selectModule(\'' + mod.key + '\')" ' +
-          'class="bg-[#141419] border border-[#23232D] hover:border-[#6B93FF]/60 rounded-2xl p-4 shadow-soft hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between text-left group">' +
+          'style="animation-delay:' + delayMs + 'ms" ' +
+          'class="portal-menu-slide-in bg-[#141419] border border-[#23232D] hover:border-[#6B93FF]/60 rounded-2xl p-4 shadow-soft hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between text-left group">' +
           '<div class="flex items-start justify-between gap-2.5">' +
           '<div class="w-9 h-9 rounded-xl bg-[#1E1E28] text-[#9EB8FF] group-hover:bg-[#6B93FF] group-hover:text-[#0D0D12] flex items-center justify-center flex-shrink-0 transition-colors">' +
           '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
