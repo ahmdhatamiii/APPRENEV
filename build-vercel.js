@@ -33,8 +33,8 @@ const manifest = {
   scope: './',
   display: 'standalone',
   orientation: 'portrait',
-  background_color: '#F8F9FD',
-  theme_color: '#7C5CFC',
+  background_color: '#09090D',
+  theme_color: '#09090D',
   icons: [
     {
       src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192' fill='%237C5CFC'%3E%3Crect width='192' height='192' rx='48' fill='%237C5CFC'/%3E%3Ctext x='96' y='128' font-family='sans-serif' font-size='96' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E",

@@ -24,23 +24,23 @@
           },
           colors: {
             brand: {
-              lime: '#D4F63D',      // Aksen Lime khas Hirezy
-              limeDark: '#1A2E05',
-              lavender: '#EDE9FE',  // Soft lavender active state
-              purple: '#7C5CFC',    // Ungu primer elegan
-              purpleDark: '#5B21B6',
-              bg: '#F8F9FD',        // Latar belakang bersih lembut
-              card: '#FFFFFF',
-              border: '#E8ECF4',
-              textMain: '#0F172A',
-              textMuted: '#64748B'
+              lime: '#FFFFFF',      // Hero Inverted White Card (Reference Style)
+              limeDark: '#0D0D12',
+              lavender: '#1C1D28',  // Dark elevated pill
+              purple: '#6B93FF',    // Periwinkle Blue accent
+              purpleDark: '#0B5CFF',// Electric Blue accent
+              bg: '#09090D',        // Deep Obsidian Canvas
+              card: '#141419',      // Dark Bento Card
+              border: '#23232D',    // Subtle Hairline Border
+              textMain: '#F4F4F8',
+              textMuted: '#868696'
             }
           },
           boxShadow: {
-            'soft': '0 4px 20px -2px rgba(15, 23, 42, 0.05)',
-            'card': '0 10px 30px -4px rgba(15, 23, 42, 0.04)',
-            'float': '0 20px 40px -10px rgba(124, 92, 252, 0.15)',
-            'drawer': '-10px 0 40px -5px rgba(15, 23, 42, 0.16)'
+            'soft': '0 6px 24px -4px rgba(0, 0, 0, 0.45)',
+            'card': '0 12px 32px -6px rgba(0, 0, 0, 0.55)',
+            'float': '0 20px 44px -10px rgba(11, 92, 255, 0.28)',
+            'drawer': '-12px 0 48px -6px rgba(0, 0, 0, 0.72)'
           }
         }
       }
@@ -48,43 +48,348 @@
   </script>
 
   <style>
-    /* Styling Dasar & Transisi Halus */
-    body {
-      background-color: #F8F9FD;
-      color: #0F172A;
+    /* =========================================================================
+       PLANOVA — OBSIDIAN DARK BENTO DESIGN SYSTEM
+       Terinspirasi dari modern dark bento analytics dashboard
+       ========================================================================= */
+    :root {
+      --bento-canvas: #09090D;
+      --bento-sidebar: #111116;
+      --bento-card: #141419;
+      --bento-card-elev: #1A1A22;
+      --bento-card-hover: #1D1D27;
+      --bento-border: #23232D;
+      --bento-border-strong: #2E2E3B;
+      --bento-text: #F4F4F8;
+      --bento-text-sec: #A1A1B2;
+      --bento-text-muted: #727284;
+      --bento-blue: #6B93FF;
+      --bento-blue-vivid: #0B5CFF;
+      --bento-mint: #5CE693;
+      --bento-peach: #F3A26D;
+      --bento-yellow: #FCE07A;
+      --bento-coral: #F87171;
+    }
+
+    html, body {
+      background-color: var(--bento-canvas) !important;
+      color: var(--bento-text) !important;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Scrollbar Ramping */
+    /* Scrollbar Dark Ramping */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
 
     ::-webkit-scrollbar-track {
-      background: #F1F5F9;
+      background: #0E0E13;
     }
 
     ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
+      background: #2B2B38;
       border-radius: 9999px;
     }
 
     ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
+      background: #404054;
     }
 
-    /* Animasi Skeleton Screen Loading Berkedip & Shimmer */
+    /* Global Surface Overrides (Light -> Obsidian Dark Bento) */
+    .bg-white:not(.bento-white-surface):not(.bento-cta-white):not(.bento-sidebar-active) {
+      background-color: var(--bento-card) !important;
+      border-color: var(--bento-border) !important;
+    }
+
+    .bg-white\/90,
+    .bg-white\/80,
+    .bg-white\/95 {
+      background-color: rgba(13, 13, 18, 0.88) !important;
+      backdrop-filter: blur(14px);
+    }
+
+    .bg-\[\#F8F9FD\],
+    .bg-\[\#F4F6FB\],
+    .bg-slate-50,
+    .bg-slate-50\/80,
+    .bg-slate-50\/70,
+    .bg-gray-50 {
+      background-color: var(--bento-card-elev) !important;
+    }
+
+    #portalView,
+    #mainApp,
+    main {
+      background-color: var(--bento-canvas) !important;
+    }
+
+    aside {
+      background-color: var(--bento-sidebar) !important;
+      border-color: var(--bento-border) !important;
+    }
+
+    .bg-slate-100,
+    .bg-slate-200\/70,
+    .bg-gray-100 {
+      background-color: #1E1E28 !important;
+    }
+
+    .hover\:bg-slate-50:hover,
+    .hover\:bg-slate-100:hover,
+    .hover\:bg-gray-50:hover {
+      background-color: var(--bento-card-hover) !important;
+    }
+
+    /* Border Overrides */
+    .border-slate-100,
+    .border-slate-200,
+    .border-slate-200\/80,
+    .border-slate-300,
+    .border-gray-200,
+    .border-brand-border {
+      border-color: var(--bento-border) !important;
+    }
+
+    .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+    .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+      border-color: #1F1F29 !important;
+    }
+
+    /* Text Overrides */
+    .text-slate-900,
+    .text-slate-800,
+    .text-gray-900,
+    .text-gray-800 {
+      color: var(--bento-text) !important;
+    }
+
+    .text-slate-700,
+    .text-slate-600,
+    .text-gray-700,
+    .text-gray-600 {
+      color: var(--bento-text-sec) !important;
+    }
+
+    .text-slate-500,
+    .text-slate-400,
+    .text-gray-500,
+    .text-gray-400 {
+      color: var(--bento-text-muted) !important;
+    }
+
+    .hover\:text-slate-900:hover,
+    .hover\:text-slate-800:hover {
+      color: #FFFFFF !important;
+    }
+
+    /* =========================================================================
+       HERO INVERTED WHITE CARD (Signature Reference Card: "Total revenue")
+       ========================================================================= */
+    .bg-brand-lime,
+    .bento-hero-card {
+      background: #FFFFFF !important;
+      color: #0D0D12 !important;
+      border: 1px solid rgba(255, 255, 255, 0.92) !important;
+      box-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.65) !important;
+    }
+
+    .bg-brand-lime h3,
+    .bg-brand-lime p,
+    .bg-brand-lime span:not(.bento-hero-icon),
+    .bento-hero-card h3,
+    .bento-hero-card p {
+      color: #0D0D12 !important;
+    }
+
+    .bg-brand-lime .opacity-80,
+    .bg-brand-lime .opacity-90 {
+      color: #525262 !important;
+      opacity: 1 !important;
+    }
+
+    .bg-brand-lime .bg-black\/10 {
+      background-color: var(--bento-blue-vivid) !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 6px 16px -3px rgba(11, 92, 255, 0.45);
+    }
+
+    .bg-brand-lime .bg-black\/10 svg {
+      color: #FFFFFF !important;
+    }
+
+    .bg-brand-lime .bg-white\/75,
+    .bg-brand-lime .bg-white\/80 {
+      background-color: #B9F6CA !important;
+      color: #064E3B !important;
+    }
+
+    /* Avatar circles using bg-brand-lime keep crisp white/periwinkle ring */
+    #portalAvatarText,
+    #userAvatarText {
+      color: #0D0D12 !important;
+    }
+
+    /* =========================================================================
+       SIGNATURE WHITE CTA BUTTONS & ACTIVE SIDEBAR PILL
+       ========================================================================= */
+    .bento-cta-white,
+    button.bg-brand-purple,
+    button.bg-indigo-600,
+    button.bg-violet-600 {
+      background-color: #FFFFFF !important;
+      color: #0D0D12 !important;
+      border: 1px solid #FFFFFF !important;
+      box-shadow: 0 6px 20px -6px rgba(255, 255, 255, 0.25) !important;
+    }
+
+    .bento-cta-white:hover,
+    button.bg-brand-purple:hover,
+    button.bg-indigo-600:hover,
+    button.bg-violet-600:hover {
+      background-color: #E7ECFF !important;
+      color: #09090D !important;
+    }
+
+    .bento-cta-white *,
+    button.bg-brand-purple *,
+    button.bg-indigo-600 *,
+    button.bg-violet-600 * {
+      color: #0D0D12 !important;
+    }
+
+    .bento-sidebar-active {
+      background-color: #FFFFFF !important;
+      color: #0D0D12 !important;
+      box-shadow: 0 8px 22px -6px rgba(255, 255, 255, 0.28) !important;
+    }
+
+    .bento-sidebar-active svg,
+    .bento-sidebar-active span {
+      color: #0D0D12 !important;
+    }
+
+    /* =========================================================================
+       PASTEL COLORED TOP-TAB KPI STRIPS (Order List Reference Style)
+       ========================================================================= */
+    .bento-kpi-grid > div:nth-child(2) {
+      border-top: 3px solid var(--bento-blue) !important;
+    }
+    .bento-kpi-grid > div:nth-child(3) {
+      border-top: 3px solid var(--bento-peach) !important;
+    }
+    .bento-kpi-grid > div:nth-child(4) {
+      border-top: 3px solid var(--bento-mint) !important;
+    }
+
+    /* Soft Tinted Badges & Icon Pills (Dark-Friendly Pastel) */
+    .bg-indigo-50, .bg-indigo-100, .bg-blue-50, .bg-blue-100 {
+      background-color: rgba(107, 147, 255, 0.16) !important;
+    }
+    .text-indigo-600, .text-indigo-700, .text-indigo-800, .text-blue-600, .text-blue-700 {
+      color: #93B4FF !important;
+    }
+
+    .bg-emerald-50, .bg-emerald-100, .bg-green-50, .bg-green-100 {
+      background-color: rgba(92, 230, 147, 0.15) !important;
+    }
+    .text-emerald-600, .text-emerald-700, .text-emerald-800, .text-green-600, .text-green-700 {
+      color: #6EE7A8 !important;
+    }
+
+    .bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-yellow-50, .bg-yellow-100 {
+      background-color: rgba(243, 162, 109, 0.16) !important;
+    }
+    .text-amber-600, .text-amber-700, .text-amber-800, .text-orange-600, .text-orange-700, .text-yellow-700 {
+      color: #F6B98E !important;
+    }
+
+    .bg-rose-50, .bg-rose-100, .bg-red-50, .bg-red-100 {
+      background-color: rgba(248, 113, 113, 0.16) !important;
+    }
+    .text-rose-600, .text-rose-700, .text-rose-800, .text-red-600, .text-red-700 {
+      color: #FCA5A5 !important;
+    }
+    .border-rose-200, .border-red-200 {
+      border-color: rgba(248, 113, 113, 0.35) !important;
+    }
+
+    .bg-violet-50, .bg-violet-100, .bg-purple-50, .bg-purple-100, .bg-brand-lavender {
+      background-color: rgba(124, 147, 255, 0.14) !important;
+    }
+    .text-violet-600, .text-violet-700, .text-purple-600, .text-purple-700, .text-brand-purpleDark {
+      color: #9EB8FF !important;
+    }
+
+    /* =========================================================================
+       TABLES (Order List Dark Table Aesthetic)
+       ========================================================================= */
+    table thead {
+      background-color: #1B1B24 !important;
+    }
+
+    table thead th {
+      color: #7E7E90 !important;
+      border-color: #252532 !important;
+      letter-spacing: 0.06em;
+    }
+
+    table tbody tr {
+      background-color: var(--bento-card) !important;
+      border-color: #1F1F2A !important;
+      transition: background-color 0.15s ease;
+    }
+
+    table tbody tr:hover {
+      background-color: #1B1B25 !important;
+    }
+
+    table td {
+      border-color: #1F1F2A !important;
+    }
+
+    /* =========================================================================
+       INPUTS, SELECTS, TEXTAREAS (Dark Pill Controls)
+       ========================================================================= */
+    input:not([type="checkbox"]):not([type="radio"]),
+    select,
+    textarea {
+      background-color: #181820 !important;
+      color: #F4F4F8 !important;
+      border-color: #2A2A36 !important;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #6B6B7D !important;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #6B93FF !important;
+      box-shadow: 0 0 0 3px rgba(107, 147, 255, 0.18) !important;
+      outline: none !important;
+    }
+
+    select option {
+      background-color: #141419;
+      color: #F4F4F8;
+    }
+
+    /* Modal & Drawer Backdrop */
+    .bg-slate-900\/40,
+    .bg-slate-900\/50,
+    .bg-black\/40,
+    .bg-black\/50 {
+      background-color: rgba(4, 4, 8, 0.78) !important;
+      backdrop-filter: blur(6px);
+    }
+
+    /* Animasi Skeleton Screen Loading Berkedip & Shimmer (Dark Mode) */
     @keyframes skeletonBlink {
-
-      0%,
-      100% {
-        opacity: 1;
-      }
-
-      50% {
-        opacity: 0.42;
-      }
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
     }
 
     .skeleton-blink {
@@ -92,17 +397,12 @@
     }
 
     @keyframes skeletonShimmer {
-      0% {
-        background-position: 200% 0;
-      }
-
-      100% {
-        background-position: -200% 0;
-      }
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
     }
 
     .skeleton-shimmer {
-      background: linear-gradient(90deg, #f1f5f9 0%, #e2e8f0 25%, #f8fafc 50%, #e2e8f0 75%, #f1f5f9 100%);
+      background: linear-gradient(90deg, #16161E 0%, #22222E 25%, #2B2B3A 50%, #22222E 75%, #16161E 100%);
       background-size: 200% 100%;
       animation: skeletonShimmer 1.5s infinite linear;
     }
@@ -119,6 +419,7 @@
 
       body {
         background: #FFFFFF !important;
+        color: #0F172A !important;
       }
 
       .table-container {
@@ -129,20 +430,20 @@
   </style>
 </head>
 
-<body class="min-h-screen font-sans flex flex-col antialiased selection:bg-purple-100 selection:text-purple-900">
+<body class="min-h-screen font-sans flex flex-col antialiased bg-[#09090D] text-[#F4F4F8] selection:bg-[#6B93FF]/30 selection:text-white">
 
   <!-- ========================================================================= -->
   <!-- 1. LAMAN LOGIN (SEBELUM MASUK KE DALAM WEB) -->
   <!-- ========================================================================= -->
   <div id="loginView"
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#F4F6FB] bg-[radial-gradient(#E0E7FF_1px,transparent_1px)] [background-size:24px_24px]">
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#09090D] bg-[radial-gradient(#23232F_1px,transparent_1px)] [background-size:24px_24px]">
     <div
-      class="w-full max-w-md bg-white rounded-3xl p-8 shadow-card border border-brand-border relative overflow-hidden transition-all duration-300">
+      class="w-full max-w-md bg-[#141419] rounded-[28px] p-8 shadow-card border border-[#23232D] relative overflow-hidden transition-all duration-300">
 
       <!-- Aksen Cahaya Sudut -->
-      <div class="absolute -top-16 -right-16 w-36 h-36 bg-brand-lime/40 rounded-full blur-2xl pointer-events-none">
+      <div class="absolute -top-20 -right-20 w-44 h-44 bg-[#0B5CFF]/20 rounded-full blur-3xl pointer-events-none">
       </div>
-      <div class="absolute -bottom-16 -left-16 w-36 h-36 bg-purple-200/50 rounded-full blur-2xl pointer-events-none">
+      <div class="absolute -bottom-20 -left-20 w-44 h-44 bg-[#6B93FF]/15 rounded-full blur-3xl pointer-events-none">
       </div>
 
       <!-- Header Logo Login -->
@@ -384,11 +685,25 @@
           <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Daftar Menu</p>
 
           <!-- Daftar Menu Dinamis (9 Menu Baru + Rekap) -->
-          <div id="sidebarMenuItems" class="space-y-1 max-h-[calc(100vh-220px)] overflow-y-auto pr-1">
+          <div id="sidebarMenuItems" class="space-y-1.5 max-h-[calc(100vh-250px)] overflow-y-auto pr-1">
             <!-- Item Menu diinjeksi via JS -->
           </div>
         </nav>
 
+      </div>
+
+      <!-- Bottom Sidebar Logout (Reference Style) -->
+      <div class="hidden md:flex pt-4 mt-4 border-t border-[#22222B]">
+        <button type="button" onclick="confirmLogout()"
+          class="w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-2xl text-xs font-semibold text-[#8E8E9E] hover:text-white hover:bg-[#1C1C26] transition-all">
+          <span class="w-8 h-8 rounded-full bg-[#1C1C26] border border-[#2A2A36] flex items-center justify-center flex-shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+            </svg>
+          </span>
+          <span>Keluar Akun</span>
+        </button>
       </div>
 
     </aside>
@@ -400,17 +715,23 @@
 
       <!-- HEADER ATAS (TOP BAR) -->
       <header
-        class="bg-white/80 backdrop-blur border-b border-brand-border sticky top-0 z-30 px-6 py-4 flex items-center justify-between no-print">
+        class="bg-[#0D0D12]/90 backdrop-blur-md border-b border-[#22222B] sticky top-0 z-30 px-6 py-4 flex items-center justify-between no-print">
         <div>
-          <h2 id="topbarTitle" class="text-xl font-extrabold text-slate-900 tracking-tight">Overview & Rekapitulasi</h2>
-          <p id="topbarSubtitle" class="text-xs text-slate-500">Ringkasan eksekutif, statistik progres pengerjaan, dan
+          <h2 id="topbarTitle" class="text-xl font-extrabold text-white tracking-tight">Overview & Rekapitulasi</h2>
+          <p id="topbarSubtitle" class="text-xs text-[#868696]">Ringkasan eksekutif, statistik progres pengerjaan, dan
             rekap tugas tim</p>
         </div>
 
-        <div class="flex items-center space-x-4">
+        <div class="flex items-center space-x-3">
+          <!-- Tanggal Hari Ini (Reference Style: Today, Mon 22 Nov) -->
+          <div id="topbarTodayDate"
+            class="hidden lg:inline-flex items-center px-3.5 py-2 rounded-full bg-[#16161E] border border-[#262632] text-xs font-semibold text-[#D4D4E0]">
+            Today
+          </div>
+
           <!-- Tombol Refresh / Sinkron -->
           <button onclick="fetchFreshData(true)" title="Sinkronkan data dengan spreadsheet"
-            class="p-2.5 rounded-2xl border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-all active:scale-95">
+            class="w-10 h-10 rounded-full bg-[#16161E] border border-[#262632] text-[#A1A1B2] hover:text-white hover:bg-[#1F1F2B] flex items-center justify-center transition-all active:scale-95">
             <svg id="syncIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
@@ -418,21 +739,21 @@
             </svg>
           </button>
 
-          <!-- Profil Pengguna Login (Ala Hirezy Header) -->
-          <div class="flex items-center space-x-3 pl-4 border-l border-slate-200">
+          <!-- Profil Pengguna Login -->
+          <div class="flex items-center space-x-3 pl-3 border-l border-[#24242F]">
             <div
-              class="w-9 h-9 rounded-2xl bg-brand-lime text-brand-limeDark font-black flex items-center justify-center text-sm shadow-sm">
-              <span id="userAvatarText">MA</span>
+              class="w-9 h-9 rounded-full bg-[#6B93FF]/20 ring-2 ring-[#6B93FF]/45 text-white font-black flex items-center justify-center text-sm shadow-sm">
+              <span id="userAvatarText" class="text-white !important">MA</span>
             </div>
             <div class="hidden sm:block text-left">
-              <p id="userDisplayName" class="text-xs font-bold text-slate-900">Mas Ayub</p>
-              <p id="userDisplayRole" class="text-[11px] text-slate-400 font-medium">Super Admin</p>
+              <p id="userDisplayName" class="text-xs font-bold text-white">Mas Ayub</p>
+              <p id="userDisplayRole" class="text-[11px] text-[#868696] font-medium">Super Admin</p>
             </div>
 
             <!-- Tombol Logout -->
             <button onclick="confirmLogout()" title="Keluar dari akun"
-              class="ml-2 p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              class="ml-1 w-9 h-9 rounded-full bg-[#16161E] border border-[#262632] text-[#8E8E9E] hover:text-[#FCA5A5] hover:border-[#F87171]/40 flex items-center justify-center transition-all">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                   d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
               </svg>
@@ -488,7 +809,7 @@
       <section id="viewBudget" class="hidden p-6 md:p-8 space-y-6">
 
         <!-- 4 KARTU RINGKASAN FINANSIAL -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
+        <div class="bento-kpi-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-5">
 
           <!-- KARTU 1: TOTAL PAGU ANGGARAN (Aksen Lime) -->
           <div
@@ -1424,7 +1745,7 @@
       </section>
 
       <section id="viewInvestment" class="hidden min-w-0 p-4 md:p-8 space-y-4">
-        <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <div class="bento-kpi-grid grid grid-cols-2 gap-3 xl:grid-cols-4">
           <div
             class="min-w-0 rounded-3xl bg-brand-lime p-4 text-brand-limeDark shadow-sm transition-transform duration-200 hover:-translate-y-1 md:p-5">
             <div class="flex items-start justify-between gap-2">
@@ -2903,6 +3224,19 @@
 
       renderSidebarMenu();
 
+      // Tampilkan tanggal hari ini di Topbar (Reference Style: Today, Thu 31 Dec)
+      var topbarDateEl = document.getElementById('topbarTodayDate');
+      if (topbarDateEl) {
+        try {
+          topbarDateEl.innerText = 'Today, ' + new Date().toLocaleDateString('id-ID', {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric'
+          });
+        } catch (_e) {}
+      }
+
       // Verifikasi token sesi wajib melalui server backend (anti-bypass sessionStorage)
       var savedToken = sessionStorage.getItem('simora_auth_token');
       sessionStorage.removeItem('workflow_user');
@@ -3142,30 +3476,42 @@
       var html = '';
       for (var i = 0; i < MODULES_CONFIG.length; i++) {
         var mod = MODULES_CONFIG[i];
-        var cardAccent = 'bg-white border-brand-border hover:border-brand-purple/50';
-        var iconBg = 'bg-brand-lavender text-brand-purpleDark group-hover:bg-brand-purple group-hover:text-white';
+        var isHero = i === 0;
+        var cardCls = isHero
+          ? 'bento-hero-card bento-white-surface bg-brand-lime text-brand-limeDark rounded-[24px] p-6 border border-white hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between text-left group'
+          : 'bg-[#141419] border border-[#23232D] hover:border-[#6B93FF]/50 rounded-[24px] p-6 shadow-card hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between text-left group';
+        var iconCls = isHero
+          ? 'w-11 h-11 rounded-2xl bg-[#0B5CFF] text-white flex items-center justify-center shadow-md'
+          : 'w-11 h-11 rounded-2xl bg-[#1E1E28] text-[#9EB8FF] group-hover:bg-[#6B93FF] group-hover:text-[#0D0D12] flex items-center justify-center transition-colors duration-200';
+        var arrowCls = isHero
+          ? 'w-8 h-8 rounded-full bg-[#0B5CFF] text-white flex items-center justify-center shadow-md'
+          : 'w-8 h-8 rounded-full bg-[#22222E] text-[#D4D4E0] group-hover:bg-white group-hover:text-[#0D0D12] flex items-center justify-center transition-colors';
+        var badgeCls = isHero
+          ? 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#B9F6CA] text-[#064E3B]'
+          : 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#1E1E28] text-[#9EB8FF]';
+        var dividerCls = isHero ? 'border-slate-200/80 text-[#0B5CFF]' : 'border-[#23232D] text-[#9EB8FF]';
 
-        html += '<button type="button" onclick="selectModule(\'' + mod.key + '\')" ' +
-          'class="group text-left rounded-3xl p-6 border shadow-card hover:shadow-float hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between ' + cardAccent + '">' +
+        html += '<button type="button" onclick="selectModule(\'' + mod.key + '\')" class="' + cardCls + '">' +
           '<div>' +
           '<div class="flex items-center justify-between mb-4">' +
-          '<div class="w-12 h-12 rounded-2xl flex items-center justify-center transition-colors duration-200 ' + iconBg + '">' +
-          '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
+          '<div class="' + iconCls + '">' +
+          '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
           '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="' + mod.icon + '"></path>' +
           '</svg>' +
           '</div>' +
-          '<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">' + escapeHtml(mod.category) + '</span>' +
-          '</div>' +
-          '<h3 class="text-base font-extrabold text-slate-900 group-hover:text-brand-purpleDark transition-colors">' + escapeHtml(mod.title) + '</h3>' +
-          '<p class="text-xs text-slate-500 mt-1.5 leading-relaxed">' + escapeHtml(mod.desc) + '</p>' +
-          '</div>' +
-          '<div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-brand-purpleDark">' +
-          '<span>Buka Modul</span>' +
-          '<span class="w-7 h-7 rounded-full bg-brand-lavender group-hover:bg-brand-purple group-hover:text-white flex items-center justify-center transition-colors">' +
+          '<span class="' + arrowCls + '">' +
           '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
-          '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"></path>' +
+          '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M7 17L17 7M17 7H9M17 7v8"></path>' +
           '</svg>' +
           '</span>' +
+          '</div>' +
+          '<span class="' + badgeCls + '">' + escapeHtml(mod.category) + '</span>' +
+          '<h3 class="text-base font-extrabold mt-3 tracking-tight">' + escapeHtml(mod.title) + '</h3>' +
+          '<p class="text-xs opacity-75 mt-1.5 leading-relaxed">' + escapeHtml(mod.desc) + '</p>' +
+          '</div>' +
+          '<div class="mt-5 pt-3 border-t flex items-center justify-between text-xs font-bold ' + dividerCls + '">' +
+          '<span>Buka Modul</span>' +
+          '<span>↗</span>' +
           '</div>' +
           '</button>';
       }
@@ -3235,11 +3581,11 @@
         var mod = MODULES_CONFIG[i];
         var isActive = APP_STATE.activeMenu === mod.key;
         var cls = isActive
-          ? 'w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition-all duration-200 bg-brand-lavender text-brand-purpleDark shadow-sm text-left'
-          : 'w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-2xl font-semibold text-xs sm:text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-all duration-200 text-left';
+          ? 'bento-sidebar-active w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition-all duration-200 text-left'
+          : 'w-full flex items-center space-x-3 px-3.5 py-2.5 rounded-2xl font-semibold text-xs sm:text-sm text-[#8E8E9E] hover:text-white hover:bg-[#1B1B25] transition-all duration-200 text-left';
 
         var rightBadge = mod.key === 'overview'
-          ? '<span id="badgeTotalJobs" class="text-[11px] px-2 py-0.5 rounded-full bg-white/90 text-brand-purpleDark font-bold ml-auto">' + APP_STATE.metrics.total + '</span>'
+          ? '<span id="badgeTotalJobs" class="text-[11px] px-2 py-0.5 rounded-full ' + (isActive ? 'bg-[#0B5CFF] text-white' : 'bg-[#22222E] text-[#D4D4E0]') + ' font-bold ml-auto">' + APP_STATE.metrics.total + '</span>'
           : '';
 
         html += '<button type="button" data-menu="' + mod.key + '" onclick="switchMenu(\'' + mod.key + '\')" class="' + cls + '">' +
@@ -3261,6 +3607,19 @@
       var normalizedKey = (menuKey === 'rekap') ? 'overview' : menuKey;
       APP_STATE.activeMenu = normalizedKey;
       renderSidebarMenu();
+
+      // Tampilkan tanggal hari ini di Topbar (Reference Style: Today, Thu 31 Dec)
+      var topbarDateEl = document.getElementById('topbarTodayDate');
+      if (topbarDateEl) {
+        try {
+          topbarDateEl.innerText = 'Today, ' + new Date().toLocaleDateString('id-ID', {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric'
+          });
+        } catch (_e) {}
+      }
 
       var viewRekap = document.getElementById('viewRekap');
       var viewBudget = document.getElementById('viewBudget');
@@ -4916,13 +5275,13 @@
       };
 
       APP_STATE.charts.ultgPie = new Chart(canvas.getContext('2d'), {
-        type: 'pie',
+        type: 'doughnut',
         data: {
           labels: labels.length ? labels : ['Belum Ada Data'],
           datasets: [{
             data: dataVals.length ? dataVals : [0],
-            backgroundColor: ['#7C5CFC', '#168039', '#F7A35C'],
-            borderColor: '#FFFFFF',
+            backgroundColor: ['#6B93FF', '#F3A26D', '#5CE693', '#FCE07A', '#F472B6'],
+            borderColor: '#141419',
             borderWidth: 3,
             hoverOffset: 6
           }]
@@ -4930,11 +5289,13 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          cutout: '56%',
           animation: false,
           plugins: {
             legend: {
               position: 'bottom',
               labels: {
+                color: '#D4D4E0',
                 usePointStyle: true,
                 padding: 16,
                 font: { family: '"Plus Jakarta Sans", sans-serif', size: 12, weight: '600' },
@@ -4945,8 +5306,9 @@
                     var pctStr = totalCount > 0 ? ((val / totalCount) * 100).toFixed(1) + '%' : '0.0%';
                     return {
                       text: lbl + ' (' + val + ' • ' + pctStr + ')',
-                      fillStyle: ds.backgroundColor[idx],
-                      strokeStyle: '#FFFFFF',
+                      fontColor: '#D4D4E0',
+                      fillStyle: ds.backgroundColor[idx % ds.backgroundColor.length],
+                      strokeStyle: '#141419',
                       lineWidth: 1,
                       hidden: false,
                       index: idx
@@ -4956,6 +5318,11 @@
               }
             },
             tooltip: {
+              backgroundColor: '#0D0D12',
+              titleColor: '#FFFFFF',
+              bodyColor: '#D4D4E0',
+              borderColor: '#2A2A36',
+              borderWidth: 1,
               callbacks: {
                 label: function (ctx) {
                   var val = ctx.parsed || 0;
@@ -5023,7 +5390,7 @@
           var ctx = chart.ctx;
           ctx.save();
           ctx.font = '700 11px "Plus Jakarta Sans", sans-serif';
-          ctx.fillStyle = '#0F172A';
+          ctx.fillStyle = '#F4F4F8';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'bottom';
 
@@ -5050,8 +5417,8 @@
               label: 'TARGET',
               data: categories.map(function (category) { return jumlahMap[category]; }),
               yAxisID: 'y',
-              backgroundColor: '#4F46E5',
-              borderRadius: 6,
+              backgroundColor: '#6B93FF',
+              borderRadius: 10,
               barPercentage: 0.8,
               categoryPercentage: 0.72
             },
@@ -5059,8 +5426,8 @@
               label: 'ABK',
               data: belumData,
               yAxisID: 'y',
-              backgroundColor: '#F7A35C',
-              borderRadius: 6,
+              backgroundColor: '#F3A26D',
+              borderRadius: 10,
               barPercentage: 0.8,
               categoryPercentage: 0.72
             },
@@ -5068,8 +5435,8 @@
               label: 'REALISASI',
               data: selesaiData,
               yAxisID: 'y',
-              backgroundColor: '#168039',
-              borderRadius: 6,
+              backgroundColor: '#5CE693',
+              borderRadius: 10,
               barPercentage: 0.8,
               categoryPercentage: 0.72
             }
@@ -5087,12 +5454,18 @@
               position: 'top',
               align: 'end',
               labels: {
+                color: '#D4D4E0',
                 usePointStyle: true,
                 padding: 16,
                 font: { family: '"Plus Jakarta Sans", sans-serif', size: 12, weight: '700' }
               }
             },
             tooltip: {
+              backgroundColor: '#0D0D12',
+              titleColor: '#FFFFFF',
+              bodyColor: '#D4D4E0',
+              borderColor: '#2A2A36',
+              borderWidth: 1,
               callbacks: {
                 label: function (ctx) {
                   return ' ' + ctx.dataset.label + ': ' + ctx.parsed.y + (ctx.dataset.label === 'TARGET' ? ' jadwal' : ' Har');
@@ -5104,7 +5477,7 @@
             x: {
               grid: { display: false },
               ticks: {
-                color: '#334155',
+                color: '#A1A1B2',
                 font: { family: '"Plus Jakarta Sans", sans-serif', size: 11, weight: '700' }
               }
             },
@@ -5113,17 +5486,17 @@
               suggestedMax: 80,
               ticks: {
                 stepSize: 10,
-                color: '#64748B',
+                color: '#78788A',
                 font: { family: '"Plus Jakarta Sans", sans-serif', size: 11, weight: '600' }
               },
               title: {
                 display: true,
                 text: 'Total Har',
-                color: '#0F172A',
+                color: '#D4D4E0',
                 font: { family: '"Plus Jakarta Sans", sans-serif', size: 12, weight: '700' }
               },
               grid: {
-                color: '#E2E8F0'
+                color: 'rgba(255, 255, 255, 0.06)'
               }
             }
           }
@@ -6247,7 +6620,7 @@
           var data = chart.data.datasets[0].data;
           ctx.save();
           ctx.font = '700 10px "Plus Jakarta Sans", sans-serif';
-          ctx.fillStyle = '#0F172A';
+          ctx.fillStyle = '#F4F4F8';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'bottom';
           meta.data.forEach(function (bar, i) {
@@ -6264,9 +6637,9 @@
           datasets: [{
             label: 'Nilai KPI',
             data: values.length ? values : [0],
-            backgroundColor: colors.length ? colors : ['#CBD5E1'],
-            borderRadius: 3,
-            barPercentage: 0.45,
+            backgroundColor: colors.length ? colors : ['#6B93FF'],
+            borderRadius: 10,
+            barPercentage: 0.55,
             categoryPercentage: 0.85
           }]
         },
@@ -6278,6 +6651,11 @@
           plugins: {
             legend: { display: false },
             tooltip: {
+              backgroundColor: '#0D0D12',
+              titleColor: '#FFFFFF',
+              bodyColor: '#D4D4E0',
+              borderColor: '#2A2A36',
+              borderWidth: 1,
               callbacks: {
                 title: function (ctx) {
                   var idx = ctx[0].dataIndex;
@@ -6296,7 +6674,7 @@
             x: {
               grid: { display: false },
               ticks: {
-                color: '#334155',
+                color: '#A1A1B2',
                 autoSkip: false,
                 font: { family: '"Plus Jakarta Sans", sans-serif', size: 11, weight: '700' }
               }
@@ -6305,10 +6683,10 @@
               beginAtZero: true,
               suggestedMax: Math.max(120, Math.ceil(Math.max.apply(null, values.concat([100])) / 20) * 20),
               ticks: {
-                color: '#64748B',
+                color: '#78788A',
                 font: { family: '"Plus Jakarta Sans", sans-serif', size: 11, weight: '600' }
               },
-              grid: { color: '#EEF2F7' }
+              grid: { color: 'rgba(255, 255, 255, 0.06)' }
             }
           }
         },
