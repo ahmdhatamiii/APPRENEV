@@ -589,7 +589,7 @@
     </header>
 
     <!-- Konten Utama Portal Kartu -->
-    <div class="flex-1 max-w-6xl w-full mx-auto px-6 py-8 md:py-10 space-y-6">
+    <div class="flex-1 max-w-5xl w-full mx-auto px-6 py-8 md:py-12 space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div class="flex items-center flex-wrap gap-2 mb-2">
@@ -616,7 +616,7 @@
       </div>
 
       <!-- STEP 1: GRID PILIH BAGIAN (ASDIG / RENUS) -->
-      <div id="portalBagianCards" class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
+      <div id="portalBagianCards" class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
         <!-- Kartu Bagian ASDIG & RENUS diinjeksi via JS -->
       </div>
 
@@ -3510,20 +3510,18 @@
         {
           key: 'ASDIG',
           title: 'ASDIG',
-          subtitle: 'Aset & Digitalisasi',
+          subtitle: 'Aset & Digitalisasi • Pantau Tegakan',
           desc: 'Akses menu pemantauan lapangan dan pengelolaan aset tegakan secara terpusat.',
-          countText: ASDIG_MODULES_CONFIG.length + ' Menu Kerja • Pantau Tegakan',
-          icon: 'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z',
-          hero: true
+          countText: ASDIG_MODULES_CONFIG.length + ' Menu',
+          icon: 'M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z'
         },
         {
           key: 'RENUS',
           title: 'RENUS',
-          subtitle: 'Perencanaan & Evaluasi',
+          subtitle: 'Perencanaan, Anggaran, Jadwal & Kinerja',
           desc: 'Akses seluruh menu perencanaan, anggaran operasi & investasi, jadwal penyaluran, dan kinerja KPI.',
-          countText: MODULES_CONFIG.length + ' Menu Kerja',
-          icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
-          hero: false
+          countText: MODULES_CONFIG.length + ' Menu',
+          icon: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'
         }
       ];
 
@@ -3531,19 +3529,19 @@
       for (var i = 0; i < divisions.length; i++) {
         var div = divisions[i];
         html += '<button type="button" onclick="selectBagian(\'' + div.key + '\')" ' +
-          'class="bg-[#141419] border border-[#23232D] hover:border-[#6B93FF]/60 rounded-2xl p-4 shadow-soft hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-between gap-3 text-left group">' +
-          '<div class="flex items-center gap-3.5 min-w-0">' +
-          '<div class="w-10 h-10 rounded-xl bg-[#1E1E28] text-[#9EB8FF] group-hover:bg-[#6B93FF] group-hover:text-[#0D0D12] flex items-center justify-center flex-shrink-0 transition-colors">' +
+          'class="w-full bg-[#141419] border border-[#23232D] hover:border-[#6B93FF]/60 rounded-2xl px-5 py-4 shadow-soft hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-between gap-4 text-left group">' +
+          '<div class="flex items-center gap-4 min-w-0">' +
+          '<div class="w-11 h-11 rounded-xl bg-[#1E1E28] text-[#9EB8FF] group-hover:bg-[#6B93FF] group-hover:text-[#0D0D12] flex items-center justify-center flex-shrink-0 transition-colors">' +
           '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">' +
           '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="' + div.icon + '"></path>' +
           '</svg>' +
           '</div>' +
           '<div class="min-w-0">' +
-          '<div class="flex items-center gap-2">' +
+          '<div class="flex items-center gap-2.5">' +
           '<h3 class="text-base font-extrabold text-white tracking-tight">' + escapeHtml(div.title) + '</h3>' +
-          '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#1E1E28] text-[#9EB8FF]">' + escapeHtml(div.countText) + '</span>' +
+          '<span class="whitespace-nowrap text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#1E1E28] text-[#9EB8FF]">' + escapeHtml(div.countText) + '</span>' +
           '</div>' +
-          '<p class="text-xs text-[#868696] mt-0.5 truncate">' + escapeHtml(div.subtitle) + '</p>' +
+          '<p class="text-xs text-[#868696] mt-1 truncate">' + escapeHtml(div.subtitle) + '</p>' +
           '</div>' +
           '</div>' +
           '<span class="w-8 h-8 rounded-full bg-[#1E1E28] text-[#A1A1B2] group-hover:bg-white group-hover:text-[#0D0D12] flex items-center justify-center flex-shrink-0 transition-colors">' +
